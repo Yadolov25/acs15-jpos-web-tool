@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACS-15 · JPOS Web Tool</title>
+<meta name="acs15-server" content="static">
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101828'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='14' fill='%2345d3a0' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">ACS<span>15</span></div>
+    <div class="brand-text">
+      <h1>JPOS Web Tool</h1>
+      <p>Сервисная утилита весов · аналог StartJPosTools&nbsp;2.2.1</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="pill" id="connPill"><span class="dot" id="connDot"></span><span id="connText">Не подключено</span></div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Разделы">
+  <button class="tab is-active" id="tab-btn-tool" data-tab="tool" role="tab" aria-selected="true" aria-controls="viewTool">Инструмент</button>
+  <button class="tab" id="tab-btn-docs" data-tab="docs" role="tab" aria-selected="false" aria-controls="viewDocs">Документация</button>
+  <span class="tabs-info muted small" id="tabsInfo"></span>
+</nav>
+
+<main class="layout" id="viewTool" role="tabpanel" aria-labelledby="tab-btn-tool">
+  <!-- ============================== LEFT COLUMN ============================== -->
+  <div class="col">
+    <section class="card">
+      <div class="card-head">
+        <h2>Подключение</h2>
+        <span class="tag" id="serialSupport">Web Serial</span>
+      </div>
+      <div class="grid-3">
+        <label class="field">
+          <span>Порт</span>
+          <select id="portSelect"></select>
+        </label>
+        <label class="field">
+          <span>Скорость</span>
+          <select id="baudSelect"></select>
+        </label>
+        <button class="btn ghost icon" id="btnRefreshPorts" title="Обновить список портов">⟳</button>
+      </div>
+      <div class="row gap">
+        <button class="btn primary" id="btnConnect">Подключить</button>
+        <button class="btn" id="btnDisconnect" disabled>Отключить</button>
+        <button class="btn ghost" id="btnPickPort">Выбрать порт…</button>
+        <button class="btn ghost small" id="btnDemo" title="Виртуальные весы для проверки интерфейса без оборудования">Демо</button>
+      </div>
+      <p class="muted small">Web Serial: Chrome / Edge 89+. Нужен установленный драйвер USB-COM (CH340, CP210x, FTDI).</p>
+    </section>
+
+    <section class="card device">
+      <div class="card-head">
+        <h2>Устройство</h2>
+        <span class="tag" id="devTag">ACS-15</span>
+      </div>
+      <div class="kv-grid">
+        <div class="kv"><span>Прошивка</span><b id="valVersion">—</b></div>
+        <div class="kv"><span>UID</span><b id="valUid" class="mono">—</b></div>
+        <div class="kv"><span>VID / PID</span><b id="valVidPid" class="mono">—</b></div>
+      </div>
+
+      <div class="scale-display">
+        <div class="weight-line">
+          <span id="valWeight" class="weight-value">0</span>
+          <span id="valUnit" class="weight-unit">кг</span>
+        </div>
+        <div class="weight-meta">
+          <span class="badge" id="valSteady">нет данных</span>
+          <span>Тара: <b id="valTare">0</b></span>
+          <span class="muted small" id="valWeightRaw"></span>
+        </div>
+      </div>
+
+      <div class="row wrap gap">
+        <button class="btn" id="btnReadWeight">Получить вес</button>
+        <label class="switch"><input type="checkbox" id="chkPoll"><span>Автоопрос</span></label>
+        <button class="btn ghost" id="btnReadVersion">Версия</button>
+        <button class="btn ghost" id="btnReadUid">UID</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Методы</h2></div>
+      <div class="row wrap gap">
+        <button class="btn action" id="btnZero"><b>Zero</b><small>обнуление</small></button>
+        <button class="btn action" id="btnTare"><b>Tare</b><small>тара</small></button>
+        <button class="btn action" id="btnGetTare"><b>Get Tare</b><small>тара + вес</small></button>
+        <button class="btn action" id="btnGross"><b>Gross</b><small>брутто</small></button>
+        <button class="btn action" id="btnNet"><b>Net</b><small>нетто</small></button>
+      </div>
+      <ul class="responses" id="methodResponses"></ul>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>VID / PID</h2></div>
+      <div class="row wrap gap">
+        <button class="btn ghost" id="btnReadVid">Read Vid</button>
+        <button class="btn ghost" id="btnReadPid">Read Pid</button>
+      </div>
+      <div class="row gap">
+        <label class="field grow">
+          <span>PID <span class="muted">(≤ 16 символов)</span></span>
+          <input id="inputPid" type="text" maxlength="16" placeholder="например 0001234" autocomplete="off">
+        </label>
+        <button class="btn" id="btnWritePid">Записать</button>
+      </div>
+      <p class="muted small">Кадр: <code>1F</code> + ASCII «sern=&lt;pid&gt;», дополненный пробелами до 21 символа.</p>
+    </section>
+  </div>
+
+  <!-- ============================== RIGHT COLUMN ============================== -->
+  <div class="col">
+    <section class="card">
+      <div class="card-head"><h2>Калибровка: гравитация</h2></div>
+      <div class="row wrap gap">
+        <label class="field grow">
+          <span>Город / константа</span>
+          <select id="selectCity">
+            <option value="1">GuangZhou — g = 9.7883</option>
+            <option value="2">Moscow — g = 9.8156</option>
+          </select>
+        </label>
+        <button class="btn" id="btnGravity">Записать</button>
+      </div>
+      <p class="muted small">Команда <code>12</code> + 4 байта big-endian. Требует пароль прошивки.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Пароль прошивки</h2></div>
+      <div class="row gap">
+        <label class="field grow">
+          <span>Пароль (8 символов)</span>
+          <input id="inputSetPwd" type="text" maxlength="8" placeholder="••••••••" autocomplete="off">
+        </label>
+        <button class="btn" id="btnSetPwd">Проверить / задать</button>
+      </div>
+      <p class="muted small">Команда <code>11 00</code> + 8 байт пароля. Заводской пароль указан в комплекте прошивки (<code>passw.txt</code>).</p>
+    </section>
+
+    <section class="card flash">
+      <div class="card-head">
+        <h2>Обновление прошивки</h2>
+        <span class="tag warn" id="flashTag">YMODEM</span>
+      </div>
+
+      <div class="dropzone" id="dropZone" tabindex="0" role="button">
+        <input type="file" id="fileInput" accept=".bin,.BIN,application/octet-stream" hidden>
+        <div class="dz-icon">⬆</div>
+        <div class="dz-text">
+          <b>Выберите .bin файл</b>
+          <span class="muted small">или перетащите его сюда</span>
+        </div>
+        <div class="dz-file" id="fileInfo" hidden></div>
+      </div>
+
+      <div class="row gap">
+        <label class="field grow">
+          <span>Пароль прошивки</span>
+          <input id="inputFlashPwd" type="text" maxlength="8" placeholder="8 символов" autocomplete="off">
+        </label>
+        <label class="switch vertical">
+          <input type="checkbox" id="chkBootloader">
+          <span>Устройство уже в загрузчике <small class="muted">(команда <code>menu</code>, без пароля)</small></span>
+        </label>
+      </div>
+
+      <div class="row gap">
+        <button class="btn danger" id="btnFlash" disabled>Прошить</button>
+        <div class="progress-wrap">
+          <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+          <div class="progress-text" id="progressText">0 %</div>
+        </div>
+      </div>
+
+      <p class="muted small" id="flashHint">
+        Перед записью утилита отправляет команду <code>0F</code>, ждёт подтверждения 3 секунды,
+        отправляет ASCII <code>update</code> и передаёт файл по YMODEM. Не закрывайте вкладку во время прошивки.
+      </p>
+    </section>
+
+    <section class="card log-card">
+      <div class="card-head">
+        <h2>Журнал</h2>
+        <div class="log-tools">
+          <span class="counters" id="counters">RX 0 · TX 0</span>
+          <label class="switch compact"><input type="checkbox" id="chkHexLog"><span>HEX</span></label>
+          <button class="btn ghost small" id="btnUidLog">UID-журнал</button>
+          <button class="btn ghost small" id="btnClearLog">Очистить</button>
+          <button class="btn ghost small" id="btnSaveLog">Сохранить</button>
+        </div>
+      </div>
+      <div class="log" id="log" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+
+<section class="docs-view" id="viewDocs" role="tabpanel" aria-labelledby="tab-btn-docs" hidden>
+  <div class="docs-head">
+    <div>
+      <h1>Документация</h1>
+      <p class="muted small">Файлы из папки <code>DOC</code> на сервере · <span id="docsCount">загрузка…</span></p>
+    </div>
+    <div class="docs-tools">
+      <input id="docsSearch" type="search" placeholder="Поиск по названию или описанию" autocomplete="off" aria-label="Поиск по документам">
+      <button class="btn ghost small" id="btnDocsRefresh" title="Перечитать папку DOC">Обновить</button>
+    </div>
+  </div>
+  <div class="doc-list" id="docList" aria-live="polite"></div>
+  <p class="docs-empty muted" id="docsEmpty" hidden></p>
+</section>
+
+<footer class="footer">
+  <span>ACS-15 JPOS Web Tool · протокол восстановлен из StartJPosTools 2.2.1 (com.jc.jpos / com.jc.modbus / com.jc.ymodem)</span>
+  <span class="muted">Данные устройства обрабатываются только локально в браузере.</span>
+</footer>
+
+<!-- modal -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Заголовок</h3>
+    <div id="modalText" class="modal-text"></div>
+    <div id="modalField" class="modal-field" hidden>
+      <input id="modalInput" type="text" autocomplete="off">
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalCancel">Отмена</button>
+      <button class="btn primary" id="modalOk">ОК</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

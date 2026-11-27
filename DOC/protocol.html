@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Протокол ACS-15 (JPOS) — обмен по USB-COM</title>
+<meta name="description" content="Протокол обмена весов ACS-15 с сервисной утилитой: формат кадров, коды команд, форматы ответов, передача прошивки по YMODEM.">
+<meta name="generator" content="ACS-15 documentation">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101828'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='13' fill='%2345d3a0' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="doc.css">
+</head>
+<body>
+<header class="docbar">
+  <a href="../index.html#docs">← Документация</a>
+  <span class="kind">Техническое описание</span>
+  <span class="spacer"></span>
+  <a href="../index.html">Инструмент</a>
+</header>
+<main>
+  <h1 class="doc-title">Протокол ACS-15 (JPOS)</h1>
+  <p class="doc-subtitle">Обмен данными между весами и сервисной утилитой по USB-COM</p>
+  <div class="meta">
+    <span>Версия документа: 1.0</span>
+    <span>Относится к прошивкам 3.x</span>
+    <span>Восстановлен по StartJPosTools 2.2.1</span>
+  </div>
+
+  <nav class="toc">
+    <h2>Содержание</h2>
+    <ol class="toc-list">
+      <li class="toc-item level-1"><a href="#s1">1. Соединение</a></li>
+      <li class="toc-item level-1"><a href="#s2">2. Кадры команд</a></li>
+      <li class="toc-item level-1"><a href="#s3">3. Команды</a></li>
+      <li class="toc-item level-1"><a href="#s4">4. Формат веса</a></li>
+      <li class="toc-item level-1"><a href="#s5">5. Брутто и значение тары</a></li>
+      <li class="toc-item level-1"><a href="#s6">6. VID и PID</a></li>
+      <li class="toc-item level-1"><a href="#s7">7. Обновление прошивки</a></li>
+      <li class="toc-item level-2"><a href="#s7-1">7.1. Переход в загрузчик</a></li>
+      <li class="toc-item level-2"><a href="#s7-2">7.2. Передача файла (YMODEM)</a></li>
+      <li class="toc-item level-2"><a href="#s7-3">7.3. Содержимое файла прошивки</a></li>
+      <li class="toc-item level-1"><a href="#s8">8. Дополнительные сведения</a></li>
+    </ol>
+  </nav>
+
+  <article class="doc-body">
+
+    <h2 id="s1">1. Соединение</h2>
+    <p>Весы подключаются к компьютеру через USB-COM (мост CH340, CP210x или аналогичный).
+      Параметры порта: <strong>8 бит данных, 1 стоп-бит, без паритета, без управления потоком</strong>.
+      Заводская скорость — <strong>9600 бод</strong>, также поддерживается 115200 бод.</p>
+    <p>Обмен инициативный: утилита отправляет кадр команды, весы отвечают кадром с тем же кодом команды.
+      Дополнительно весы могут передавать кадры веса самостоятельно.</p>
+
+    <h2 id="s2">2. Кадры команд</h2>
+    <table>
+      <thead>
+        <tr><th>Поле</th><th>Размер</th><th>Значение</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>AA</code></td><td>1 байт</td><td>начало кадра</td></tr>
+        <tr><td><code>LEN</code></td><td>1 байт</td><td>длина полезной части: 1 (команда) + длина данных</td></tr>
+        <tr><td><code>CMD</code></td><td>1 байт</td><td>код команды</td></tr>
+        <tr><td><code>DATA</code></td><td>0…249 байт</td><td>параметры команды или ответа</td></tr>
+        <tr><td><code>CHK</code></td><td>1 байт</td><td>младший байт суммы всех предыдущих байт</td></tr>
+        <tr><td><code>2F</code></td><td>1 байт</td><td>конец кадра</td></tr>
+      </tbody>
+    </table>
+
+    <p>Полная длина кадра: <code>LEN + 4</code>. Например, запрос версии прошивки:</p>
+    <p><code>AA 01 0E B9 2F</code> &nbsp;— где <code>B9</code> = (AA + 01 + 0E) &amp; FF.</p>
+
+    <p>Ответ содержит тот же код команды, а результат — в поле данных. Для команд-статусов первый
+      байт данных является кодом результата: <code>00</code> — успех, любое другое значение — ошибка.</p>
+
+    <h2 id="s3">3. Команды</h2>
+    <table>
+      <thead>
+        <tr><th>Код</th><th>Запрос</th><th>Ответ (данные)</th><th>Назначение</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>07</code></td><td><code>07 mm</code></td><td><code>status</code></td><td>установка единиц измерения</td></tr>
+        <tr><td><code>0E</code></td><td><code>0E</code></td><td><code>v1 v2 v3</code></td><td>версия прошивки, например <code>03 0B 06</code> = 3.11.6</td></tr>
+        <tr><td><code>0F</code></td><td><code>0F</code></td><td><code>status</code></td><td>подготовка к обновлению прошивки</td></tr>
+        <tr><td><code>12</code></td><td><code>12 00 00 00 xx</code></td><td><code>status</code></td><td>калибровка по гравитации (xx — код региона)</td></tr>
+        <tr><td><code>1D</code></td><td><code>1D</code></td><td>12 байт</td><td>UID устройства</td></tr>
+        <tr><td><code>1E</code></td><td><code>1E tt</code></td><td>ASCII-строка</td><td>чтение VID (<code>tt</code>=1) или PID (<code>tt</code>=2)</td></tr>
+        <tr><td><code>1F</code></td><td><code>1F</code> + 21 байт ASCII</td><td><code>status</code></td><td>запись PID</td></tr>
+        <tr><td><code>20</code></td><td><code>20</code></td><td>см. раздел 4</td><td>текущий вес нетто, тара, стабильность</td></tr>
+        <tr><td><code>21</code></td><td><code>21 mm</code></td><td>см. раздел 5</td><td>вес брутто (<code>mm</code>=0) или нетто (<code>mm</code>=1)</td></tr>
+        <tr><td><code>22</code></td><td><code>22</code></td><td><code>status</code></td><td>взятие тары</td></tr>
+        <tr><td><code>23</code></td><td><code>23</code></td><td>см. раздел 5</td><td>значение тары</td></tr>
+        <tr><td><code>24</code></td><td><code>24</code></td><td><code>status</code></td><td>обнуление</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Примеры кадров</h3>
+    <table>
+      <thead>
+        <tr><th>Действие</th><th>Кадр</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Запрос версии</td><td><code>AA 01 0E B9 2F</code></td></tr>
+        <tr><td>Ответ: версия 3.11.6</td><td><code>AA 04 0E 03 0B 06 D0 2F</code></td></tr>
+        <tr><td>Запрос UID</td><td><code>AA 01 1D C8 2F</code></td></tr>
+        <tr><td>Ответ: UID</td><td><code>AA 0D 1D 00 32 00 0E 34 38 33 31 37 34 31 33 B3 2F</code></td></tr>
+        <tr><td>Запрос веса</td><td><code>AA 01 20 CB 2F</code></td></tr>
+        <tr><td>Ответ: 1.234 кг, стабильно, тара 0</td><td><code>AA 0B 20 81 03 00 00 04 D2 0A 00 00 00 39 2F</code></td></tr>
+        <tr><td>Взятие тары</td><td><code>AA 01 22 CD 2F</code></td></tr>
+        <tr><td>Ответ: тара принята</td><td><code>AA 02 22 00 CE 2F</code></td></tr>
+        <tr><td>Обнуление</td><td><code>AA 01 24 CF 2F</code></td></tr>
+        <tr><td>Переход к обновлению</td><td><code>AA 01 0F BA 2F</code></td></tr>
+        <tr><td>Ответ: устройство готово</td><td><code>AA 02 0F 00 BB 2F</code></td></tr>
+        <tr><td>Чтение VID</td><td><code>AA 02 1E 01 CB 2F</code></td></tr>
+        <tr><td>Чтение PID</td><td><code>AA 02 1E 02 CC 2F</code></td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="s4">4. Формат веса</h2>
+    <p>Ответ на команду <code>20</code>:</p>
+    <table>
+      <thead>
+        <tr><th>Смещение</th><th>Размер</th><th>Содержимое</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0</td><td>1</td><td>код единиц и знака</td></tr>
+        <tr><td>1</td><td>1</td><td>число знаков после запятой (<code>scale</code>)</td></tr>
+        <tr><td>2…5</td><td>4</td><td>вес нетто, целое число, старший байт первый</td></tr>
+        <tr><td>6</td><td>1</td><td>состояние: <code>10</code> — показание стабильно</td></tr>
+        <tr><td>7…9</td><td>3</td><td>тара, целое число, старший байт первый</td></tr>
+      </tbody>
+    </table>
+
+    <p>Коды единиц измерения: <code>1</code> — кг, <code>2</code> — г, <code>3</code> — цзинь (斤) при
+      отрицательном значении; <code>129</code>, <code>130</code>, <code>131</code> — те же единицы для
+      положительных значений. Значение веса: <code>int / 10^scale</code>.</p>
+
+    <p>Пример: <code>81 03 00 00 04 D2 0A 00 00 00</code> — единицы 129 (кг, положительное),
+      <code>scale</code> = 3, вес <code>0x000004D2</code> = 1234 → <strong>1.234 кг</strong>,
+      состояние 10 (стабильно), тара 0.</p>
+
+    <h2 id="s5">5. Брутто и значение тары</h2>
+    <p>Ответы на команды <code>21</code> и <code>23</code>:</p>
+    <table>
+      <thead>
+        <tr><th>Смещение</th><th>Размер</th><th>Содержимое</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0</td><td>1</td><td>код единиц и знака</td></tr>
+        <tr><td>1</td><td>1</td><td>число знаков после запятой</td></tr>
+        <tr><td>2…5</td><td>4</td><td>значение веса, старший байт первый</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="s6">6. VID и PID</h2>
+    <p>Чтение: <code>1E 01</code> (VID) и <code>1E 02</code> (PID). Ответ — ASCII-строка, например
+      <code>mode=0 vid=1A86</code> или <code>sern=0001</code>.</p>
+    <p>Запись PID: строка <code>"sern=" + pid</code> дополняется <strong>пробелами слева</strong> до
+      21 символа и передаётся как <code>1F</code> + 21 байт ASCII. Пример значения:
+      <code>"            sern=0001"</code>.</p>
+
+    <h2 id="s7">7. Обновление прошивки</h2>
+
+    <h3 id="s7-1">7.1. Переход в загрузчик</h3>
+    <p>Устройство, работающее на штатной прошивке, переводится в режим обновления командой
+      <code>0F</code>:</p>
+    <ol>
+      <li>устройство должно быть авторизовано штатным способом (порядок авторизации в этом
+        документе не приводится);</li>
+      <li>отправить <code>AA 01 0F BA 2F</code>, дождаться ответа <code>0F 00</code>
+        (<code>status</code> = 0);</li>
+      <li>выдержать паузу <strong>3 секунды</strong>;</li>
+      <li>отправить ASCII-строку <code>update</code> с переводом строки:
+        <code>75 70 64 61 74 65 0D 0A</code>;</li>
+      <li>далее — передача файла по YMODEM (раздел 7.2).</li>
+    </ol>
+    <p>Если устройство уже находится в загрузчике (не отвечает на команды), вместо шагов 1–4
+      отправляется ASCII-строка <code>menu</code> с переводом строки
+      (<code>6D 65 6E 75 0D 0A</code>), пауза <strong>2 секунды</strong>, затем сразу YMODEM.</p>
+
+    <h3 id="s7-2">7.2. Передача файла (YMODEM)</h3>
+    <ol>
+      <li>Загрузчик отправляет символ <code>'C'</code> (<code>0x43</code>) — готовность принимать
+        данные с контролем CRC-16. Символ <code>NAK</code> (<code>0x15</code>) означает режим
+        контрольной суммы (1 байт).</li>
+      <li>Блок 0 (128 байт, заголовок SOH): <code>"&lt;имя файла&gt;" 00 "&lt;размер&gt;" SPACE
+        "&lt;время в восьмеричной системе&gt;"</code>, дополняется <strong>нулями</strong> до 128 байт.</li>
+      <li>Загрузчик подтверждает блок и снова отправляет <code>'C'</code>.</li>
+      <li>Данные передаются блоками:
+        <ul>
+          <li>полные порции по 1024 байта — блоками <code>STX</code> (<code>0x02</code>) по 1024 байта;</li>
+          <li>последняя неполная порция — блоками <code>SOH</code> (<code>0x01</code>) по 128 байт,
+            свободный хвост заполняется <code>0x1A</code>.</li>
+        </ul>
+        Для файла 24 800 байт это 24 блока по 1024 байта и два блока по 128 байт (128 + 96).
+      </li>
+      <li>По окончании — символ <code>EOT</code> (<code>0x04</code>), ожидание <code>ACK</code>
+        (до 10 попыток по 1 секунде).</li>
+      <li>Ожидание <code>'C'</code> и отправка пустого блока 0 (128 нулей) — завершение передачи.</li>
+    </ol>
+    <p>Контроль: CRC-16/XMODEM (полином <code>0x1021</code>, начальное значение 0), два байта,
+      старший вперёд. Ответы устройства: <code>ACK</code> (<code>0x06</code>) — принято,
+      <code>NAK</code> (<code>0x15</code>) — повторить блок, <code>CAN</code> (<code>0x18</code>) —
+      аварийное завершение. Допускается до 10 повторов на блок.</p>
+    <p>Рекомендуемые тайм-ауты: ожидание загрузчика — 60 с, ответ на блок — 30 с, ответ на
+      <code>EOT</code> — 1 с.</p>
+
+    <h3 id="s7-3">7.3. Содержимое файла прошивки</h3>
+    <p>Файл <code>.bin</code> передаётся без заголовков и преобразований. Для контроля целостности
+      удобно сверять SHA-256 файла, например для <code>V3116_9600.bin</code>:
+      <code>F6EE035F0FC5D42B7934C3E490F3DCE2E2030D3F8CEF707B5A650E9A4543BFAE</code>
+      (24 800 байт).</p>
+
+    <h2 id="s8">8. Дополнительные сведения</h2>
+    <ul>
+      <li>При подключении утилита запрашивает версию прошивки (<code>0E</code>), затем UID
+        (<code>1D</code>).</li>
+      <li>UID — 12 байт, выводится как 24 шестнадцатеричных символа. В журнале утилиты
+        (<code>jpos.txt</code>) он записывается группами по 8 символов с отметкой даты и времени.</li>
+      <li>Типовая ошибка «нет ответа загрузчика» означает, что после команды <code>update</code>
+        устройство не прислало <code>'C'</code>: следует повторить попытку, проверить кабель,
+        питание и соответствие скорости порта.</li>
+    </ul>
+
+  </article>
+
+  <footer class="doc-foot">
+    Документ описывает протокол обмена и не заменяет руководство по эксплуатации.
+    Порядок авторизации и сервисные пароли в документ не включены.
+  </footer>
+</main>
+</body>
+</html>

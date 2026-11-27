@@ -1,0 +1,11 @@
+{
+  "name": "acs15-jpos-web-tool",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Web replacement for StartJPosTools 2.2.1 - ACS-15 scale service/flashing tool (Chrome Web Serial)",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/run.mjs"
+  }
+}
