@@ -216,17 +216,33 @@ async function readDriveConfig() {
 
 async function fetchDriveApiList(apiKey) {
   const query = encodeURIComponent(`'${DRIVE_FOLDER_ID}' in parents and trashed = false`);
-  const fields = encodeURIComponent('files(id,name,mimeType,modifiedTime,size)');
-  const url = `https://www.googleapis.com/drive/v3/files?q=${query}&key=${apiKey}&fields=${fields}&orderBy=name&pageSize=200`;
-  const response = await fetch(url, { cache: 'no-store' });
-  if (!response.ok) throw new Error(`Drive API HTTP ${response.status}`);
-  const payload = await response.json();
-  const files = (payload.files || []).map((file) => ({
-    name: file.name,
-    id: file.id,
-    modified: file.modifiedTime || null,
-    url: `https://drive.google.com/file/d/${file.id}/view`,
-  }));
+  const fields = encodeURIComponent('nextPageToken,files(id,name,mimeType,modifiedTime,size)');
+  const files = [];
+  let pageToken = '';
+
+  for (let page = 0; page < 5; page += 1) {
+    const suffix = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '';
+    const url = `https://www.googleapis.com/drive/v3/files?q=${query}&key=${apiKey}` +
+      `&fields=${fields}&orderBy=name&pageSize=200${suffix}`;
+    const response = await fetch(url, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`Drive API HTTP ${response.status}`);
+    const payload = await response.json();
+
+    for (const file of payload.files || []) {
+      if (file.mimeType === 'application/vnd.google-apps.folder') continue;
+      files.push({
+        name: file.name,
+        id: file.id,
+        modified: file.modifiedTime || null,
+        size: file.size ? Number(file.size) : null,
+        url: `https://drive.google.com/file/d/${file.id}/view`,
+      });
+    }
+
+    pageToken = payload.nextPageToken || '';
+    if (!pageToken) break;
+  }
+
   files.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
   return files;
 }
