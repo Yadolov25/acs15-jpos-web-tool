@@ -984,13 +984,13 @@ async function loadDocs(force = false) {
   try {
     const serverKind = document.querySelector('meta[name="acs15-server"]');
     const useApi = serverKind && serverKind.getAttribute('content') === 'node';
-    // Static hosts (GitHub Pages) provide neither the API nor directory listings:
-    // there the folder is indexed by DOC/docs.json (rebuild it after adding files).
-    const isStaticPages = /\.github\.io$/i.test(location.hostname);
+    // Static hosts (GitHub Pages, custom domains) provide neither the API nor
+    // directory listings: there the folder is indexed by DOC/docs.json
+    // (rebuild it after adding files). Listings are only tried on localhost.
+    const isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname);
     let docs = useApi ? await fetchDocsFromApi() : null;
-    if (!docs && !isStaticPages) docs = await fetchDocsFromListing();
+    if (!docs && isLocalHost) docs = await fetchDocsFromListing();
     if (!docs) docs = await fetchDocsManifest();
-    if (!docs && isStaticPages) docs = await fetchDocsFromListing();
     if (!docs) throw new Error('список файлов недоступен');
     state.docs.items = docs;
     state.docs.loaded = true;
