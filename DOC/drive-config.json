@@ -1,4 +1,4 @@
 {
-  "apiKey": "",
-  "note": "Если указать ключ Google API (Drive API v3), список файлов будет читаться напрямую с Google при каждом открытии раздела. Без ключа используется DOC/drive-docs.json."
+  "apiKey": "AIzaSyA2lor48iswr9v44Nd_iK48tHVbXOTWzyk",
+  "note": "Ключ Google API (Drive API v3): список файлов читается напрямую с Google при каждом открытии раздела. Если ключ не работает, используется DOC/drive-docs.json."
 }

@@ -273,7 +273,11 @@ async function loadDocs() {
           live: true,
         };
       } catch (error) {
-        console.warn('drive api failed, using manifest:', error);
+        console.warn(
+          'Drive API недоступен (проверьте, что Google Drive API включён для проекта ключа ' +
+            'и ключ не ограничен другим API), используется DOC/drive-docs.json:',
+          error,
+        );
       }
     }
 
