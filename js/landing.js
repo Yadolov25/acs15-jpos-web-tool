@@ -182,6 +182,27 @@ function renderDocs(container, files) {
   }
 }
 
+function pluralFiles(count) {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'файл';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'файла';
+  return 'файлов';
+}
+
+function formatMoment(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleString('ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 async function loadDocs() {
   const list = $('docsList');
   const frame = $('docsFrame');
@@ -191,15 +212,23 @@ async function loadDocs() {
 
   if (folderLink) folderLink.href = DRIVE_FOLDER_URL;
 
+  // Список перечитывается при каждом открытии раздела: манифест обновляет
+  // GitHub Actions (в браузере Drive недоступен из-за CORS).
   try {
-    const response = await fetch(DRIVE_MANIFEST, { cache: 'no-store' });
+    const response = await fetch(`${DRIVE_MANIFEST}?t=${Date.now()}`, { cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     const files = Array.isArray(data.files) ? data.files : [];
 
     if (data.folder && data.folder.url && folderLink) folderLink.href = data.folder.url;
     if (subtitle) {
-      subtitle.textContent = `Папка «${(data.folder && data.folder.name) || 'ACS-15'}» на Google Drive · файлов: ${files.length}`;
+      const stamp = formatMoment(data.generated);
+      const parts = [
+        `Папка «${(data.folder && data.folder.name) || 'ACS-15'}» на Google Drive`,
+        `${files.length} ${pluralFiles(files.length)}`,
+      ];
+      if (stamp) parts.push(`обновлено ${stamp}`);
+      subtitle.textContent = parts.join(' · ');
     }
 
     if (!files.length) {
@@ -241,4 +270,19 @@ for (const button of [$('btnDocs'), $('btnDocsHero')]) {
       loadDocs();
     });
   }
+}
+
+const liveButton = $('btnDriveLive');
+if (liveButton) {
+  liveButton.addEventListener('click', () => {
+    const frame = $('docsFrame');
+    const iframe = $('driveFrame');
+    if (!frame || !iframe) return;
+    const show = frame.hidden;
+    frame.hidden = !show;
+    if (show && !iframe.src) {
+      iframe.src = `https://drive.google.com/embeddedfolderview?id=${DRIVE_FOLDER_ID}#list`;
+    }
+    liveButton.textContent = show ? 'Скрыть живую папку' : 'Живая папка';
+  });
 }

@@ -264,8 +264,41 @@
 
     <div class="install-note">
       <h3>Конструкция и габариты</h3>
-      <p>Ниша под установку (заподлицо): длина от 402 мм · ширина от 293 мм · глубина 120 мм.
-        Высота корпуса — до 130 мм от платформы (низкопрофильный вариант — до 80 мм).</p>
+
+      <div class="dims">
+        <ul class="dims-callouts">
+          <li>Вертикальное окно сканирования</li>
+          <li>Индикатор веса и кнопки (сброс нуля)</li>
+          <li>Горизонтальное окно сканирования</li>
+          <li>Весовая платформа до 15 кг</li>
+        </ul>
+
+        <figure class="dims-front">
+          <img src="img/acs15-front.webp" width="338" height="410"
+               alt="Сканер-весы DKP ACS-15, вид спереди: вертикальное и горизонтальное окна сканирования, индикатор веса, весовая платформа">
+        </figure>
+
+        <figure class="dims-side">
+          <div class="dims-side-canvas">
+            <img src="img/acs15-side.webp" width="492" height="379"
+                 alt="Габариты DKP ACS-15: не более 120 мм и не более 130 мм от платформы">
+            <svg class="dims-lines" viewBox="0 0 492 440" aria-hidden="true">
+              <path d="M8 52h204"/>
+              <path d="M8 42v20M212 42v20"/>
+              <path d="M8 62v14M212 62v14"/>
+              <text x="110" y="40" text-anchor="middle">≤ 120 мм</text>
+
+              <path d="M232 72v153"/>
+              <path d="M222 72h20M222 225h20"/>
+              <text x="244" y="132">≤ 130 мм от платформы</text>
+              <text x="244" y="152" class="dims-note">(≤ 80 мм — низкопрофильный)</text>
+            </svg>
+          </div>
+        </figure>
+      </div>
+
+      <p class="dims-niche">Ниша под установку (заподлицо):
+        длина от 402 мм · ширина от 293 мм · глубина 120 мм</p>
     </div>
   </section>
 </main>
@@ -341,7 +374,8 @@
     </div>
 
     <div class="modal-actions">
-      <a class="btn btn-ghost" id="driveFolderLink" href="#" target="_blank" rel="noopener">Открыть папку в Google Drive</a>
+      <button class="btn btn-ghost" type="button" id="btnDriveLive">Живая папка</button>
+      <a class="btn btn-ghost" id="driveFolderLink" href="#" target="_blank" rel="noopener">Открыть в Google Drive</a>
       <button class="btn btn-primary" type="button" data-close>Закрыть</button>
     </div>
   </div>

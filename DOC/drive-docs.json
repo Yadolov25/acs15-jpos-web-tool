@@ -1,22 +1,25 @@
-﻿{
+{
   "folder": {
     "id": "1vLiJOqKaBISrVerQ0PVYCpb6b7ZCoXY5",
     "name": "ACS-15",
     "url": "https://drive.google.com/drive/folders/1vLiJOqKaBISrVerQ0PVYCpb6b7ZCoXY5?usp=sharing"
   },
-  "generated": "2026-11-30",
+  "generated": "2026-11-30T07:28:11+00:00",
   "files": [
     {
-      "name": "acs-15.zip",
-      "url": "https://drive.google.com/file/d/10fLtLzr8TE-9_P2SYmhIZ-43QQdac9c7/view",
-      "size": null,
-      "modified": null
+      "name": "Листовка_Сканер-весы.pdf",
+      "id": "1GUmHALZp0pLX1rmQHOEPV5nhlFNkxuEM",
+      "url": "https://drive.google.com/file/d/1GUmHALZp0pLX1rmQHOEPV5nhlFNkxuEM/view"
     },
     {
-      "name": "Фото подключение ST-Link с разъемом USB.zip",
-      "url": "https://drive.google.com/file/d/1KY2pQu2CIzrMn4uY4wgnecQqCR-3j4hD/view",
-      "size": null,
-      "modified": null
+      "name": "Описание СИ на ACS-15 2026-98164-26-4.pdf",
+      "id": "1H3u93fORL-DmSqdax5Z09eUD_Ocz2d_p",
+      "url": "https://drive.google.com/file/d/1H3u93fORL-DmSqdax5Z09eUD_Ocz2d_p/view"
+    },
+    {
+      "name": "Руководство пользователя по весам ACS-15 .pdf",
+      "id": "1LtR40doXh-fiYj5eU1XQa9aUEg_zQktt",
+      "url": "https://drive.google.com/file/d/1LtR40doXh-fiYj5eU1XQa9aUEg_zQktt/view"
     }
   ]
 }
