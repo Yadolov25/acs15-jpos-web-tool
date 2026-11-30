@@ -10,6 +10,7 @@ const SETTINGS_PAGE = 'settings.html';
 const DRIVE_FOLDER_ID = '1vLiJOqKaBISrVerQ0PVYCpb6b7ZCoXY5';
 const DRIVE_FOLDER_URL = `https://drive.google.com/drive/folders/${DRIVE_FOLDER_ID}?usp=sharing`;
 const DRIVE_MANIFEST = 'DOC/drive-docs.json';
+const DRIVE_CONFIG = 'DOC/drive-config.json';
 
 const $ = (id) => document.getElementById(id);
 
@@ -203,6 +204,33 @@ function formatMoment(value) {
   });
 }
 
+async function readDriveConfig() {
+  try {
+    const response = await fetch(`${DRIVE_CONFIG}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!response.ok) return {};
+    return await response.json();
+  } catch {
+    return {};
+  }
+}
+
+async function fetchDriveApiList(apiKey) {
+  const query = encodeURIComponent(`'${DRIVE_FOLDER_ID}' in parents and trashed = false`);
+  const fields = encodeURIComponent('files(id,name,mimeType,modifiedTime,size)');
+  const url = `https://www.googleapis.com/drive/v3/files?q=${query}&key=${apiKey}&fields=${fields}&orderBy=name&pageSize=200`;
+  const response = await fetch(url, { cache: 'no-store' });
+  if (!response.ok) throw new Error(`Drive API HTTP ${response.status}`);
+  const payload = await response.json();
+  const files = (payload.files || []).map((file) => ({
+    name: file.name,
+    id: file.id,
+    modified: file.modifiedTime || null,
+    url: `https://drive.google.com/file/d/${file.id}/view`,
+  }));
+  files.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+  return files;
+}
+
 async function loadDocs() {
   const list = $('docsList');
   const frame = $('docsFrame');
@@ -212,12 +240,33 @@ async function loadDocs() {
 
   if (folderLink) folderLink.href = DRIVE_FOLDER_URL;
 
-  // Список перечитывается при каждом открытии раздела: манифест обновляет
-  // GitHub Actions (в браузере Drive недоступен из-за CORS).
+  // Список перечитывается при каждом открытии раздела. Если в DOC/drive-config.json
+  // задан ключ Google API — читаем папку напрямую с Google; иначе берём манифест
+  // DOC/drive-docs.json (его обновляет GitHub Actions или скрипт tools/update_drive_docs.py).
   try {
-    const response = await fetch(`${DRIVE_MANIFEST}?t=${Date.now()}`, { cache: 'no-store' });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
+    const config = await readDriveConfig();
+    let data = null;
+
+    if (config.apiKey) {
+      try {
+        const liveFiles = await fetchDriveApiList(config.apiKey);
+        data = {
+          folder: { name: 'ACS-15', url: DRIVE_FOLDER_URL },
+          generated: new Date().toISOString(),
+          files: liveFiles,
+          live: true,
+        };
+      } catch (error) {
+        console.warn('drive api failed, using manifest:', error);
+      }
+    }
+
+    if (!data) {
+      const response = await fetch(`${DRIVE_MANIFEST}?t=${Date.now()}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      data = await response.json();
+    }
+
     const files = Array.isArray(data.files) ? data.files : [];
 
     if (data.folder && data.folder.url && folderLink) folderLink.href = data.folder.url;
