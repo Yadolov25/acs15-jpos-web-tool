@@ -815,12 +815,34 @@ async function writePid() {
 
 async function applyGravity() {
   if (!ensureConnected() || state.actionBusy) return;
+
+  const choice = UI.selectCity.value;
+  let payload;
+  let label;
+
+  if (choice === 'custom') {
+    const raw = String(UI.inputGravity.value || '').replace(',', '.').trim();
+    const g = Number(raw);
+    if (!Number.isFinite(g) || g < 9 || g > 10.5) {
+      toast('Введите g в диапазоне 9,0000 – 10,5000', 'error');
+      UI.inputGravity.focus();
+      return;
+    }
+    payload = P.requestGravityValue(g);
+    label = `g = ${g.toFixed(4)} м/с²`;
+  } else {
+    const cityId = Number(choice);
+    payload = P.requestGravity(cityId);
+    label = UI.selectCity.options[UI.selectCity.selectedIndex].textContent;
+  }
+
   const password = await askPassword('Пароль прошивки', 'Запись калибровки гравитации защищена паролем прошивки (8 символов).');
   if (password == null) return;
   if (password.length !== 8) {
     toast('Пароль должен содержать 8 символов', 'error');
     return;
   }
+
   state.actionBusy = true;
   try {
     const verified = await verifyFirmwarePassword(state.device, password);
@@ -829,11 +851,11 @@ async function applyGravity() {
       toast('Пароль не принят', 'error');
       return;
     }
-    const cityId = Number(UI.selectCity.value);
-    const cityName = UI.selectCity.options[UI.selectCity.selectedIndex].textContent;
-    const status = await state.device.readStatus(P.requestGravity(cityId), P.CMD.GRAVITY_ACCELERATION, 4000, 'GRAVITY');
+
+    log(`Гравитация: ${label} · кадр ${toHex(payload)}`, 'info');
+    const status = await state.device.readStatus(payload, P.CMD.GRAVITY_ACCELERATION, 4000, 'GRAVITY');
     if (status === 0) {
-      log(`Гравитация записана: ${cityName}`, 'success');
+      log(`Гравитация записана: ${label}`, 'success');
       toast('Калибровка записана', 'success');
     } else {
       log(`Запись гравитации отклонена (status ${status})`, 'warn');
@@ -892,20 +914,52 @@ async function applyFirmware(name, buffer) {
   refreshButtons();
 }
 
-/** RAR-архив: спрашиваем пароль и распаковываем прошивку в браузере. */
-async function pickRarFile(file) {
-  const password = await showModal({
-    title: 'Архив прошивки (RAR)',
-    html: `Файл <b>${escapeHtml(file.name)}</b> — архив. Введите пароль для распаковки:`,
-    input: { type: 'text', value: '3651340', maxLength: 32 },
+/** Спросить пароль архива (только когда он действительно нужен). */
+async function askArchivePassword(file, kind) {
+  const value = await showModal({
+    title: `Архив прошивки (${kind})`,
+    html: `Файл <b>${escapeHtml(file.name)}</b> защищён паролем. Введите пароль для распаковки прошивки:`,
+    input: { type: 'password', maxLength: 32 },
     okText: 'Распаковать',
   });
+  return value == null ? null : String(value).trim();
+}
+
+/** 7z-архив: пробуем без пароля, при шифровании — спрашиваем и повторяем. */
+async function pick7zFile(file) {
+  try {
+    log(`Архив 7z: ${file.name} · распаковка…`, 'info');
+    const { extractFirmwareFrom7z } = await import('./sevenzip.js');
+
+    let result;
+    try {
+      result = await extractFirmwareFrom7z(file, '');
+    } catch (err) {
+      if (err.code !== 'ENCRYPTED') throw err;
+      log('Архив зашифрован, запрашиваем пароль', 'info');
+      const password = await askArchivePassword(file, '7z');
+      if (password == null) return;
+      result = await extractFirmwareFrom7z(file, password);
+    }
+
+    log(`Из архива извлечён ${result.name} · ${formatFileSize(result.bytes.length)}`, 'success');
+    await applyFirmware(result.name, result.bytes);
+    toast('Прошивка распакована', 'success');
+  } catch (err) {
+    log(`Не удалось распаковать архив: ${err.message}`, 'error');
+    toast('Не удалось распаковать архив. Проверьте пароль.', 'error');
+  }
+}
+
+/** RAR-архив: спрашиваем пароль и распаковываем прошивку в браузере. */
+async function pickRarFile(file) {
+  const password = await askArchivePassword(file, 'RAR');
   if (password == null) return;
 
   try {
     log(`Архив RAR: ${file.name} · распаковка…`, 'info');
     const { extractFirmwareFromRar } = await import('./unrar-rar.js');
-    const { name, bytes } = await extractFirmwareFromRar(file, String(password).trim());
+    const { name, bytes } = await extractFirmwareFromRar(file, password);
     log(`Из архива извлечён ${name} · ${formatFileSize(bytes.length)}`, 'success');
     await applyFirmware(name, bytes);
     toast('Прошивка распакована', 'success');
@@ -918,6 +972,10 @@ async function pickRarFile(file) {
 async function pickFile(file) {
   if (!file || state.flashing) return;
   try {
+    if (/\.7z$/i.test(file.name)) {
+      await pick7zFile(file);
+      return;
+    }
     if (/\.rar$/i.test(file.name)) {
       await pickRarFile(file);
       return;
@@ -1540,7 +1598,7 @@ function cacheElements() {
     'devTag', 'scaleDigits', 'valUnit', 'valSteady', 'valTare', 'valWeightRaw', 'btnReadWeight', 'chkPoll',
     'btnKeySet', 'btnKeyZero', 'btnKeyPeel',
     'btnGetTare', 'btnGross', 'btnNet', 'methodResponses',
-    'selectCity', 'btnGravity', 'inputSetPwd', 'btnSetPwd',
+    'selectCity', 'btnGravity', 'gravityCustomField', 'inputGravity', 'inputSetPwd', 'btnSetPwd',
     'inputPid', 'btnReadVid', 'btnReadPid', 'btnWritePid',
     'flashTag', 'dropZone', 'fileInput', 'fileInfo', 'inputFlashPwd', 'chkBootloader', 'btnFlash',
     'fwList', 'fwFolderLink',
@@ -1621,6 +1679,11 @@ function wireEvents() {
   });
 
   UI.btnGravity.addEventListener('click', applyGravity);
+  UI.selectCity.addEventListener('change', () => {
+    const custom = UI.selectCity.value === 'custom';
+    UI.gravityCustomField.hidden = !custom;
+    if (custom) UI.inputGravity.focus();
+  });
   UI.btnSetPwd.addEventListener('click', applyFirmwarePassword);
   UI.inputSetPwd.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') applyFirmwarePassword();

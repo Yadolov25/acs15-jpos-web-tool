@@ -121,6 +121,12 @@ export function requestWritePid(paddedAscii) {
 /** cityId 1 = GuangZhou, 2 = Moscow (per ActionCommand.COUNTRY_MAP). */
 export const requestGravity = (cityId) => buildFrame(payload(CMD.GRAVITY_ACCELERATION, u32be(cityId)));
 
+/**
+ * Произвольная константа g: значение передаётся 4 байтами big-endian
+ * в единицах 1/10000 (9.8156 -> 98156 -> 00 01 7F 8C).
+ */
+export const requestGravityValue = (g) => buildFrame(payload(CMD.GRAVITY_ACCELERATION, u32be(Math.round(Number(g) * 10000))));
+
 /* ----------------------------------------------------------- response parsers */
 
 const UNIT_NAMES = {
