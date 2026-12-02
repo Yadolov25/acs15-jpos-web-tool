@@ -940,14 +940,35 @@ const CATALOG = { data: null };
 async function loadCatalog() {
   try {
     const response = await fetch(`DOC/scanner-catalog.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     CATALOG.data = await response.json();
-    renderCatalog();
+  } catch {
+    CATALOG.data = buildCatalogFromParams();
+  }
+  renderCatalog();
+  if (CATALOG.data) {
     mlog(` каталог руководства: ${CATALOG.data.sections.length} разделов, ` +
       `${CATALOG.data.sections.reduce((sum, section) => sum + section.params.length, 0)} команд`);
-  } catch {
-    /* без каталога страница работает */
   }
+}
+
+/** Запасной каталог: группируем параметры по разделу из справочника. */
+function buildCatalogFromParams() {
+  const groups = new Map();
+  for (const [id, info] of Object.entries(PARAM_DICT.data)) {
+    const match = /^(\d+-\d+)\s*(.*)$/.exec(info.section || '');
+    const key = match ? match[1] : 'прочее';
+    if (!groups.has(key)) groups.set(key, { num: key, title: match ? match[2] : 'Прочее', desc: '', params: [] });
+    groups.get(key).params.push(id);
+  }
+  if (!groups.size) return null;
+  const order = (key) => key.split('-').map((part) => Number.parseInt(part, 10) || 99);
+  const sections = [...groups.values()].sort((a, b) => {
+    const [a1, a2] = order(a.num);
+    const [b1, b2] = order(b.num);
+    return a1 - b1 || a2 - b2;
+  });
+  return { source: 'params', sections };
 }
 
 function renderCatalog() {
@@ -956,21 +977,24 @@ function renderCatalog() {
   UI.catalogList.innerHTML = '';
   let shown = 0;
 
+  let sectionIndex = 0;
   for (const section of CATALOG.data.sections) {
-    const params = section.params.filter((id) => paramInfo(id));
+    const params = section.params.filter(Boolean);
     const titleHit = !!query && section.title.toLowerCase().includes(query);
     const matched = params.filter((id) => {
       if (!query) return true;
       if (titleHit) return true;
       const info = paramInfo(id);
-      return id.includes(query) || (info.name || '').toLowerCase().includes(query);
+      return id.includes(query) || ((info && info.name) || '').toLowerCase().includes(query);
     });
     if (query && !matched.length) continue;
     shown += matched.length;
 
     const details = document.createElement('details');
     details.className = 'cat-section';
-    if (query) details.open = true;
+    // при пустом поиске показываем дерево разделов, первые два — раскрыты
+    details.open = query ? true : sectionIndex < 2;
+    sectionIndex += 1;
 
     const summary = document.createElement('summary');
     const number = document.createElement('span');
@@ -1008,7 +1032,7 @@ function renderCatalog() {
 }
 
 function catalogParam(paramId) {
-  const info = paramInfo(paramId);
+  const info = paramInfo(paramId) || { name: `параметр ${paramId}`, section: '', values: {} };
   const wrap = document.createElement('div');
   wrap.className = 'cat-param';
 
@@ -1230,6 +1254,10 @@ function wireEvents() {
 function init() {
   cacheElements();
   wireEvents();
+
+  if (UI.catalogList) {
+    UI.catalogList.innerHTML = '<p class="muted small">Загрузка разделов руководства…</p>';
+  }
   renderSteps();
   renderScan();
   renderLog();
