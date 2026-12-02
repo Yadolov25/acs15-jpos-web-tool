@@ -1,0 +1,1400 @@
+{
+  "0101": {
+    "name": "Interface selection",
+    "section": "3-3 Interface selection",
+    "values": {
+      "00": "Auto detection (RS-232/USB)"
+    },
+    "default": "00"
+  },
+  "0301": {
+    "name": "Flow control",
+    "section": "3-4 RS-232 interface",
+    "values": {
+      "00": "None",
+      "01": "RTS/CTS (Host idle: Low RTS)",
+      "02": "RTS/CTS (Host idle: High RTS)",
+      "03": "XON/XOFF",
+      "04": "ACK/NAK"
+    },
+    "default": "00"
+  },
+  "0302": {
+    "name": "Inter-character delay",
+    "section": "3-4 RS-232 interface",
+    "values": {
+      "00": "0 ms",
+      "01": "5 ms",
+      "02": "10 ms",
+      "03": "20 ms",
+      "04": "40 ms",
+      "05": "80 ms"
+    },
+    "default": "00"
+  },
+  "0304": {
+    "name": "Response delay",
+    "section": "3-4 RS-232 interface",
+    "values": {
+      "00": "00-99 (100 ms)"
+    },
+    "default": "00"
+  },
+  "0305": {
+    "name": "Baud rate",
+    "section": "3-4 RS-232 interface",
+    "values": {
+      "00": "300",
+      "01": "600",
+      "02": "1200",
+      "03": "2400",
+      "04": "4800",
+      "05": "9600",
+      "06": "19200",
+      "07": "38400",
+      "08": "57600",
+      "09": "115200"
+    },
+    "default": "05"
+  },
+  "0306": {
+    "name": "Parity bit",
+    "section": "3-4 RS-232 interface",
+    "values": {
+      "00": "None",
+      "01": "Odd",
+      "02": "Even"
+    },
+    "default": "00"
+  },
+  "0307": {
+    "name": "Data bit",
+    "section": "3-4 RS-232 interface",
+    "values": {
+      "00": "8 bits",
+      "01": "7 bits"
+    },
+    "default": "00"
+  },
+  "0308": {
+    "name": "Stop bit",
+    "section": "3-4 RS-232 interface",
+    "values": {
+      "00": "One bit",
+      "01": "Two bits"
+    },
+    "default": "00"
+  },
+  "0901": {
+    "name": "USB device type",
+    "section": "3-5 USB interface",
+    "values": {
+      "00": "HID keyboard",
+      "01": "HID keyboard for Apple Mac",
+      "02": "USB virtual COM",
+      "03": "Simple COM Port Emulation"
+    },
+    "default": "00"
+  },
+  "0902": {
+    "name": "Keyboard layout",
+    "section": "3-5 USB interface",
+    "values": {
+      "00": "",
+      "01": "F",
+      "02": "Q",
+      "03": "",
+      "04": "",
+      "05": "",
+      "06": "",
+      "07": "",
+      "08": "",
+      "09": "",
+      "10": "",
+      "11": ""
+    },
+    "default": "00"
+  },
+  "0413": {
+    "name": "Character encoding system",
+    "section": "3-5 USB interface",
+    "values": {
+      "00": "ASCII",
+      "01": "UTF-8",
+      "02": "Windows-1251"
+    },
+    "default": "00"
+  },
+  "0903": {
+    "name": "Inter-character delay",
+    "section": "3-5 USB interface",
+    "values": {
+      "00": "",
+      "01": "",
+      "02": "",
+      "03": "",
+      "04": "",
+      "05": ""
+    },
+    "default": "01"
+  },
+  "0904": {
+    "name": "Numeric key",
+    "section": "3-5 USB interface",
+    "values": {
+      "00": "Alphabetic key",
+      "01": "Numeric key",
+      "02": "Alt+ keypad"
+    },
+    "default": "00"
+  },
+  "0401": {
+    "name": "Scan mode",
+    "section": "3-6 Scan mode & some global settings",
+    "values": {
+      "03": "Continue"
+    }
+  },
+  "0402": {
+    "name": "1 Standby duration 2",
+    "section": "3-6 Scan mode & some global settings",
+    "values": {
+      "04": "1 minute"
+    }
+  },
+  "0403": {
+    "name": "Same delay time for 1D symbol",
+    "section": "3-6 Scan mode & some global settings",
+    "values": {}
+  },
+  "0404": {
+    "name": "Double confirm",
+    "section": "3-6 Scan mode & some global settings",
+    "values": {
+      "00": "-09 ( : no )"
+    },
+    "default": "00"
+  },
+  "0405": {
+    "name": "Global max. code length for 1D symbol",
+    "section": "3-6 Scan mode & some global settings",
+    "values": {
+      "99": "04-99"
+    },
+    "default": "99"
+  },
+  "0406": {
+    "name": "Global min. code length for 1D symbol",
+    "section": "3-6 Scan mode & some global settings",
+    "values": {
+      "04": "01-99"
+    },
+    "default": "04"
+  },
+  "0407": {
+    "name": "Output code data “1 2 3 4 Steps: scan the following data in",
+    "section": "3-6 Scan mode & some global settings",
+    "values": {
+      "00": "-66"
+    },
+    "default": "00"
+  },
+  "0408": {
+    "name": "Element amendment",
+    "section": "3-6 Scan mode & some global settings",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "0410": {
+    "name": "Decoder optimization",
+    "section": "3-6 Scan mode & some global settings",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "0411": {
+    "name": "Data output delay in continue-scan mode",
+    "section": "3-6 Scan mode & some global settings",
+    "values": {
+      "00": "0 (без задержки)"
+    }
+  },
+  "0501": {
+    "name": "Power on alert",
+    "section": "3-7 LED and Beeper Indication",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "0502": {
+    "name": "LED indication",
+    "section": "3-7 LED and Beeper Indication",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "0503": {
+    "name": "Beeper indication",
+    "section": "3-7 LED and Beeper Indication",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "0504": {
+    "name": "Beep tone duration",
+    "section": "3-7 LED and Beeper Indication",
+    "values": {
+      "05": "01-09 (10 ms )"
+    },
+    "default": "05"
+  },
+  "0505": {
+    "name": "Volume of beeper",
+    "section": "3-7 LED and Beeper Indication",
+    "values": {
+      "00": "Low",
+      "01": "Middle",
+      "02": "High"
+    },
+    "default": "02"
+  },
+  "0506": {
+    "name": "Beeper Tone",
+    "section": "3-7 LED and Beeper Indication",
+    "values": {
+      "00": "Type 1",
+      "01": "Type 2",
+      "02": "Type 3"
+    },
+    "default": "00"
+  },
+  "1005": {
+    "name": "1D symbols read All",
+    "section": "3-9 Single type of barcode, Multi-symbols read",
+    "values": {
+      "00": "Follow respective 1D symbol setting",
+      "01": "All 1D Disable"
+    },
+    "default": "00"
+  },
+  "1001": {
+    "name": "2D symbols read",
+    "section": "3-9 Single type of barcode, Multi-symbols read",
+    "values": {
+      "00": "Follow respective 2D symbol setting",
+      "01": "All 2D Disable",
+      "02": "All 2D Enable",
+      "03": "Only PDF417 Enable",
+      "04": "Only QR code Enable",
+      "05": "Only Data Matrix Enable",
+      "06": "Only MaxiCode Enable",
+      "07": "Only Aztec Code Enable",
+      "08": "Only Han Xin Code Enable"
+    },
+    "default": "00"
+  },
+  "1003": {
+    "name": "Multi-symbols read",
+    "section": "3-9 Single type of barcode, Multi-symbols read",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1002": {
+    "name": "DPM format read",
+    "section": "3-10 DPM, Structured append, and Mobile screen read",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1006": {
+    "name": "Structured append symbols read",
+    "section": "3-10 DPM, Structured append, and Mobile screen read",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1007": {
+    "name": "Mobile screen read",
+    "section": "3-10 DPM, Structured append, and Mobile screen read",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "1101": {
+    "name": "Read",
+    "section": "3-11 UPC-A",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "1102": {
+    "name": "Check digit verification",
+    "section": "3-11 UPC-A",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "1103": {
+    "name": "Check digit trans.",
+    "section": "3-11 UPC-A",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "1104": {
+    "name": "Code ID",
+    "section": "3-11 UPC-A",
+    "values": {}
+  },
+  "1105": {
+    "name": "Insert group selection",
+    "section": "3-11 UPC-A",
+    "values": {
+      "00": "-66"
+    },
+    "default": "00"
+  },
+  "1106": {
+    "name": "2 Supplement digits 5",
+    "section": "3-11 UPC-A",
+    "values": {
+      "00": "None",
+      "01": "2 digits",
+      "02": "5 digits",
+      "03": "2 or 5 digits"
+    },
+    "default": "00"
+  },
+  "1107": {
+    "name": "Truncation/Expansion",
+    "section": "3-11 UPC-A",
+    "values": {
+      "00": "None",
+      "01": "Truncate leading zeros",
+      "02": "Expand to EAN-13",
+      "03": "Truncate system character",
+      "04": "Add country code"
+    },
+    "default": "00"
+  },
+  "1201": {
+    "name": "Read",
+    "section": "3-12 UPC-E",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "1202": {
+    "name": "Check digit verification",
+    "section": "3-12 UPC-E",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "1203": {
+    "name": "Check digit trans.",
+    "section": "3-12 UPC-E",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "1204": {
+    "name": "Code ID",
+    "section": "3-12 UPC-E",
+    "values": {}
+  },
+  "1205": {
+    "name": "Insert group selection",
+    "section": "3-12 UPC-E",
+    "values": {
+      "00": "-66"
+    },
+    "default": "00"
+  },
+  "1206": {
+    "name": "2 Supplement digits 5",
+    "section": "3-12 UPC-E",
+    "values": {
+      "00": "None",
+      "01": "2 digits",
+      "02": "5 digits",
+      "03": "2 or 5 digits"
+    },
+    "default": "00"
+  },
+  "1207": {
+    "name": "Truncation/Expansion",
+    "section": "3-12 UPC-E",
+    "values": {
+      "00": "None",
+      "01": "Truncate leading zeros",
+      "02": "Expand to EAN-13",
+      "03": "Expand to UPC-A",
+      "04": "Truncate system character"
+    },
+    "default": "00"
+  },
+  "3401": {
+    "name": "Read",
+    "section": "3-13 UPC-E1",
+    "values": {
+      "00": "",
+      "01": ""
+    },
+    "default": "01"
+  },
+  "3402": {
+    "name": "Check digit verification",
+    "section": "3-13 UPC-E1",
+    "values": {
+      "00": "",
+      "01": ""
+    },
+    "default": "01"
+  },
+  "3403": {
+    "name": "Check digit trans.",
+    "section": "3-13 UPC-E1",
+    "values": {
+      "00": "",
+      "01": ""
+    },
+    "default": "01"
+  },
+  "3404": {
+    "name": "Code ID",
+    "section": "3-13 UPC-E1",
+    "values": {}
+  },
+  "3405": {
+    "name": "Insert group selection",
+    "section": "3-13 UPC-E1",
+    "values": {
+      "00": ""
+    },
+    "default": "00"
+  },
+  "3406": {
+    "name": "2 Supplement digits 5",
+    "section": "3-13 UPC-E1",
+    "values": {
+      "00": "",
+      "01": "digits",
+      "02": "digits",
+      "03": "or 5 digits"
+    },
+    "default": "00"
+  },
+  "3407": {
+    "name": "Truncation/Expansion",
+    "section": "3-13 UPC-E1",
+    "values": {
+      "00": "",
+      "02": "to EAN-13",
+      "03": "to UPC-A",
+      "04": "system character"
+    },
+    "default": "00"
+  },
+  "1301": {
+    "name": "Read",
+    "section": "3-14 EAN-13 (ISBN/ISSN)",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "1302": {
+    "name": "Check digit verification",
+    "section": "3-14 EAN-13 (ISBN/ISSN)",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "1303": {
+    "name": "Check digit transmission",
+    "section": "3-14 EAN-13 (ISBN/ISSN)",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "1304": {
+    "name": "EAN-13 code ID",
+    "section": "3-14 EAN-13 (ISBN/ISSN)",
+    "values": {}
+  },
+  "1305": {
+    "name": "Insert group selection",
+    "section": "3-14 EAN-13 (ISBN/ISSN)",
+    "values": {
+      "00": "00-66"
+    },
+    "default": "00"
+  },
+  "1306": {
+    "name": "2 Supplement digits 5",
+    "section": "3-14 EAN-13 (ISBN/ISSN)",
+    "values": {
+      "00": "None",
+      "01": "2 digits",
+      "02": "5 digits",
+      "03": "2 or 5 digits"
+    },
+    "default": "00"
+  },
+  "1307": {
+    "name": "ISBN/ISSN conversion",
+    "section": "3-14 EAN-13 (ISBN/ISSN)",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1309": {
+    "name": "ISBN/ISSN code ID",
+    "section": "3-14 EAN-13 (ISBN/ISSN)",
+    "values": {}
+  },
+  "1401": {
+    "name": "Read",
+    "section": "3-15 EAN-8",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "1402": {
+    "name": "Check digit verification",
+    "section": "3-15 EAN-8",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "1403": {
+    "name": "Check digit trans.",
+    "section": "3-15 EAN-8",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "1404": {
+    "name": "Code ID",
+    "section": "3-15 EAN-8",
+    "values": {}
+  },
+  "1405": {
+    "name": "Insert group selection",
+    "section": "3-15 EAN-8",
+    "values": {
+      "00": "-66"
+    },
+    "default": "00"
+  },
+  "1406": {
+    "name": "2 Supplement digits 5",
+    "section": "3-15 EAN-8",
+    "values": {
+      "00": "None",
+      "01": "2 digits",
+      "02": "5 digits",
+      "03": "2 or 5 digits"
+    },
+    "default": "00"
+  },
+  "1407": {
+    "name": "Truncation/Expansion",
+    "section": "3-15 EAN-8",
+    "values": {
+      "00": "None",
+      "01": "Truncate leading zero",
+      "02": "Expand to EAN-13"
+    },
+    "default": "00"
+  },
+  "1501": {
+    "name": "Read",
+    "section": "3-16 Code 39 (Code 32, Trioptic Code 39)",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "1502": {
+    "name": "Check digit verification",
+    "section": "3-16 Code 39 (Code 32, Trioptic Code 39)",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1503": {
+    "name": "Check digit transmission",
+    "section": "3-16 Code 39 (Code 32, Trioptic Code 39)",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1504": {
+    "name": "Max. code length",
+    "section": "3-16 Code 39 (Code 32, Trioptic Code 39)",
+    "values": {
+      "00": "-99"
+    },
+    "default": "00"
+  },
+  "1505": {
+    "name": "Min. code length",
+    "section": "3-16 Code 39 (Code 32, Trioptic Code 39)",
+    "values": {
+      "01": "00-99"
+    },
+    "default": "01"
+  },
+  "1506": {
+    "name": "Code ID",
+    "section": "3-16 Code 39 (Code 32, Trioptic Code 39)",
+    "values": {}
+  },
+  "1507": {
+    "name": "Insert group selection",
+    "section": "3-16 Code 39 (Code 32, Trioptic Code 39)",
+    "values": {
+      "00": "-66"
+    },
+    "default": "00"
+  },
+  "1508": {
+    "name": "Format",
+    "section": "3-16 Code 39 (Code 32, Trioptic Code 39)",
+    "values": {
+      "00": "Standard",
+      "01": "Full ASCII"
+    },
+    "default": "00"
+  },
+  "1509": {
+    "name": "Start/End transmission",
+    "section": "3-16 Code 39 (Code 32, Trioptic Code 39)",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1510": {
+    "name": "“*” as data character",
+    "section": "3-16 Code 39 (Code 32, Trioptic Code 39)",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1512": {
+    "name": "Code 32 Prefix “A” transmission",
+    "section": "3-16 Code 39 (Code 32, Trioptic Code 39)",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1513": {
+    "name": "Trioptic Code 39 read",
+    "section": "3-16 Code 39 (Code 32, Trioptic Code 39)",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1514": {
+    "name": "Trioptic Code 39 Start/End transmission",
+    "section": "3-16 Code 39 (Code 32, Trioptic Code 39)",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1601": {
+    "name": "Read",
+    "section": "3-17 Interleaved 2 of 5",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "1602": {
+    "name": "Check digit verification",
+    "section": "3-17 Interleaved 2 of 5",
+    "values": {
+      "00": "Disable",
+      "01": "USS",
+      "02": "OPCC"
+    },
+    "default": "00"
+  },
+  "1603": {
+    "name": "Check digit transmission",
+    "section": "3-17 Interleaved 2 of 5",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1604": {
+    "name": "Max. code length",
+    "section": "3-17 Interleaved 2 of 5",
+    "values": {
+      "00": "-99"
+    },
+    "default": "00"
+  },
+  "1605": {
+    "name": "Min. code length",
+    "section": "3-17 Interleaved 2 of 5",
+    "values": {
+      "06": "00-99"
+    },
+    "default": "06"
+  },
+  "1606": {
+    "name": "Code ID",
+    "section": "3-17 Interleaved 2 of 5",
+    "values": {}
+  },
+  "1607": {
+    "name": "Insert group selection",
+    "section": "3-17 Interleaved 2 of 5",
+    "values": {
+      "00": "-66"
+    },
+    "default": "00"
+  },
+  "1701": {
+    "name": "Read",
+    "section": "3-18 Industrial 2 of 5 (Discrete 2 of 5)",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1702": {
+    "name": "Max. code length",
+    "section": "3-18 Industrial 2 of 5 (Discrete 2 of 5)",
+    "values": {
+      "00": "-99"
+    },
+    "default": "00"
+  },
+  "1703": {
+    "name": "Min. code length",
+    "section": "3-18 Industrial 2 of 5 (Discrete 2 of 5)",
+    "values": {
+      "00": "-99"
+    },
+    "default": "00"
+  },
+  "1704": {
+    "name": "Code ID",
+    "section": "3-18 Industrial 2 of 5 (Discrete 2 of 5)",
+    "values": {}
+  },
+  "1705": {
+    "name": "Insert group selection",
+    "section": "3-18 Industrial 2 of 5 (Discrete 2 of 5)",
+    "values": {
+      "00": "-66"
+    },
+    "default": "00"
+  },
+  "1801": {
+    "name": "Read",
+    "section": "3-19 Matrix 2 of 5",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "1802": {
+    "name": "Check digit verification",
+    "section": "3-19 Matrix 2 of 5",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1803": {
+    "name": "Check digit transmission",
+    "section": "3-19 Matrix 2 of 5",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1804": {
+    "name": "Max. code length",
+    "section": "3-19 Matrix 2 of 5",
+    "values": {
+      "00": "-99"
+    },
+    "default": "00"
+  },
+  "1805": {
+    "name": "Min. code length",
+    "section": "3-19 Matrix 2 of 5",
+    "values": {
+      "06": "00-99"
+    },
+    "default": "06"
+  },
+  "1806": {
+    "name": "Code ID",
+    "section": "3-19 Matrix 2 of 5",
+    "values": {}
+  },
+  "1807": {
+    "name": "Insert group selection",
+    "section": "3-19 Matrix 2 of 5",
+    "values": {
+      "00": "-66"
+    },
+    "default": "00"
+  },
+  "1901": {
+    "name": "Read",
+    "section": "3-20 Codabar",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "1902": {
+    "name": "Check digit verification",
+    "section": "3-20 Codabar",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1903": {
+    "name": "Check digit transmission",
+    "section": "3-20 Codabar",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1904": {
+    "name": "Max. code length",
+    "section": "3-20 Codabar",
+    "values": {
+      "00": "-99"
+    },
+    "default": "00"
+  },
+  "1905": {
+    "name": "Min. code length",
+    "section": "3-20 Codabar",
+    "values": {
+      "00": "-99"
+    },
+    "default": "00"
+  },
+  "1906": {
+    "name": "Code ID",
+    "section": "3-20 Codabar",
+    "values": {}
+  },
+  "1907": {
+    "name": "Insert group selection",
+    "section": "3-20 Codabar",
+    "values": {
+      "00": "-66"
+    },
+    "default": "00"
+  },
+  "1908": {
+    "name": "Start/End type",
+    "section": "3-20 Codabar",
+    "values": {
+      "00": "ABCD/ABCD",
+      "01": "abcd/abcd",
+      "02": "ABCD/TN⋆E",
+      "03": "abcd/tn⋆e"
+    },
+    "default": "00"
+  },
+  "1909": {
+    "name": "Start/End transmission",
+    "section": "3-20 Codabar",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "1910": {
+    "name": "Start/End character equality",
+    "section": "3-20 Codabar",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "2001": {
+    "name": "Read",
+    "section": "3-21 Code 128",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "2002": {
+    "name": "Check digit verification",
+    "section": "3-21 Code 128",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "2003": {
+    "name": "Check digit transmission",
+    "section": "3-21 Code 128",
+    "values": {
+      "00": "Disable",
+      "01": "Reserved"
+    },
+    "default": "00"
+  },
+  "2004": {
+    "name": "Max. code length",
+    "section": "3-21 Code 128",
+    "values": {
+      "00": "-99"
+    },
+    "default": "00"
+  },
+  "2005": {
+    "name": "Min. code length",
+    "section": "3-21 Code 128",
+    "values": {
+      "01": "00-99"
+    },
+    "default": "01"
+  },
+  "2006": {
+    "name": "Code ID",
+    "section": "3-21 Code 128",
+    "values": {}
+  },
+  "2007": {
+    "name": "Insert group selection",
+    "section": "3-21 Code 128",
+    "values": {
+      "00": "-66"
+    },
+    "default": "00"
+  },
+  "2008": {
+    "name": "Truncate leading zeros",
+    "section": "3-21 Code 128",
+    "values": {
+      "00": "Disable",
+      "01": "All leading “0”s",
+      "02": "Only the first “0”"
+    },
+    "default": "00"
+  },
+  "2201": {
+    "name": "Read",
+    "section": "3-25 Code 11",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "2202": {
+    "name": "Check digit verification",
+    "section": "3-25 Code 11",
+    "values": {
+      "00": "Disable",
+      "01": "One digit",
+      "02": "Reserved",
+      "03": "Reserved"
+    },
+    "default": "01"
+  },
+  "2203": {
+    "name": "Check digit transmission",
+    "section": "3-25 Code 11",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "2204": {
+    "name": "Max. code length",
+    "section": "3-25 Code 11",
+    "values": {
+      "00": "-99"
+    },
+    "default": "00"
+  },
+  "2205": {
+    "name": "Min. code length",
+    "section": "3-25 Code 11",
+    "values": {
+      "00": "-99"
+    },
+    "default": "00"
+  },
+  "2206": {
+    "name": "Code ID",
+    "section": "3-25 Code 11",
+    "values": {}
+  },
+  "2207": {
+    "name": "Insert group selection",
+    "section": "3-25 Code 11",
+    "values": {
+      "00": "-66"
+    },
+    "default": "00"
+  },
+  "2301": {
+    "name": "Read",
+    "section": "3-26 MSI/Plessey",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "2302": {
+    "name": "Check digit verification",
+    "section": "3-26 MSI/Plessey",
+    "values": {
+      "00": "Disable",
+      "01": "1 digit (mod 10)",
+      "02": "Reserved",
+      "03": "Reserved"
+    },
+    "default": "00"
+  },
+  "2303": {
+    "name": "Check digit transmission",
+    "section": "3-26 MSI/Plessey",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "2304": {
+    "name": "Max. code length",
+    "section": "3-26 MSI/Plessey",
+    "values": {
+      "00": "-99"
+    },
+    "default": "00"
+  },
+  "2305": {
+    "name": "Min. code length",
+    "section": "3-26 MSI/Plessey",
+    "values": {
+      "00": "-99"
+    },
+    "default": "00"
+  },
+  "2306": {
+    "name": "Code ID",
+    "section": "3-26 MSI/Plessey",
+    "values": {}
+  },
+  "2307": {
+    "name": "Insert group selection",
+    "section": "3-26 MSI/Plessey",
+    "values": {
+      "00": "-66"
+    },
+    "default": "00"
+  },
+  "2401": {
+    "name": "Read",
+    "section": "3-27 UK/Plessey",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "2402": {
+    "name": "Check digit verification",
+    "section": "3-27 UK/Plessey",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "2403": {
+    "name": "Check digit transmission",
+    "section": "3-27 UK/Plessey",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "2404": {
+    "name": "Max. code length",
+    "section": "3-27 UK/Plessey",
+    "values": {
+      "00": "-99"
+    },
+    "default": "00"
+  },
+  "2405": {
+    "name": "Min. code length",
+    "section": "3-27 UK/Plessey",
+    "values": {
+      "01": "00-99"
+    },
+    "default": "01"
+  },
+  "2406": {
+    "name": "Code ID",
+    "section": "3-27 UK/Plessey",
+    "values": {}
+  },
+  "2407": {
+    "name": "Insert group selection",
+    "section": "3-27 UK/Plessey",
+    "values": {
+      "00": "-66"
+    },
+    "default": "00"
+  },
+  "2801": {
+    "name": "Read",
+    "section": "3-31 GS1 DataBar Limited",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "2802": {
+    "name": "Code ID",
+    "section": "3-31 GS1 DataBar Limited",
+    "values": {}
+  },
+  "2803": {
+    "name": "Insert group selection",
+    "section": "3-31 GS1 DataBar Limited",
+    "values": {
+      "00": "-66"
+    },
+    "default": "00"
+  },
+  "2804": {
+    "name": "Conversion",
+    "section": "3-31 GS1 DataBar Limited",
+    "values": {
+      "00": "None",
+      "01": "UCC/EAN 128",
+      "02": "UPC-A or EAN-13"
+    },
+    "default": "00"
+  },
+  "2901": {
+    "name": "Read",
+    "section": "3-32 GS1 DataBar Expanded",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "2902": {
+    "name": "Max. code length",
+    "section": "3-32 GS1 DataBar Expanded",
+    "values": {
+      "00": "-99"
+    },
+    "default": "00"
+  },
+  "2903": {
+    "name": "Min. code length",
+    "section": "3-32 GS1 DataBar Expanded",
+    "values": {
+      "01": "00-99"
+    },
+    "default": "01"
+  },
+  "2904": {
+    "name": "Code ID",
+    "section": "3-32 GS1 DataBar Expanded",
+    "values": {}
+  },
+  "2905": {
+    "name": "Insert group selection",
+    "section": "3-32 GS1 DataBar Expanded",
+    "values": {
+      "00": "-66"
+    },
+    "default": "00"
+  },
+  "2906": {
+    "name": "Conversion",
+    "section": "3-32 GS1 DataBar Expanded",
+    "values": {
+      "00": "None",
+      "01": "UCC/EAN 128"
+    },
+    "default": "00"
+  },
+  "3501": {
+    "name": "GS1 composite version enabled",
+    "section": "3-33 GS1 Composite",
+    "values": {
+      "00": "None (Disable)",
+      "01": "GS1-128 Composite, DataBar Composite",
+      "02": "GS1-128 Composite, DataBar Composite,"
+    },
+    "default": "00"
+  },
+  "3001": {
+    "name": "Read",
+    "section": "3-34 PDF417",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "3101": {
+    "name": "Read",
+    "section": "3-35 MicroPDF417",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "4001": {
+    "name": "Read",
+    "section": "3-36 QR Code",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "4101": {
+    "name": "Read",
+    "section": "3-38 Data Matrix",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "01"
+  },
+  "4201": {
+    "name": "Read",
+    "section": "3-39 Han Xin Code",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "4301": {
+    "name": "Read",
+    "section": "3-40 Aztec Code",
+    "values": {
+      "00": "Disable",
+      "01": "Enable"
+    },
+    "default": "00"
+  },
+  "8211": {
+    "name": "Transmit the first N data characters only",
+    "section": "3-43 String transmission",
+    "values": {
+      "99": "All"
+    },
+    "default": "99"
+  },
+  "8212": {
+    "name": "Transmit the last N data characters only",
+    "section": "3-43 String transmission",
+    "values": {
+      "99": "All"
+    },
+    "default": "99"
+  }
+}

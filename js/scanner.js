@@ -197,7 +197,8 @@ function cacheElements() {
     'propDeviceDescription', 'propClaimed', 'propEnabled', 'propDataEvent', 'propDecode',
     'propScanData', 'propScanLabel', 'propScanType', 'propCount', 'propHealth',
     'btnCheckHealth', 'btnClearInput', 'toast',
-    'configFile', 'templateFile', 'btnMscanTemplate', 'btnMscanExport', 'btnMscanReset',
+    'configFile', 'templateFile', 'btnMscanTemplate', 'btnMscanExport', 'btnMscanReset', 'btnMscanCodes',
+    'barcodeAll', 'barcodeGrid',
     'mscanStats', 'mscanSearch', 'chkOnlyDiff', 'mscanBody', 'barcodeBox', 'barcodeSvg',
     'barcodeCaption', 'mscanLog', 'mscanLogCount', 'btnMscanClearLog', 'btnMscanSaveLog',
   ];
@@ -561,6 +562,47 @@ const CODE128_PATTERNS = `212222 222122 222221 121223 121322 131222 122213 12231
 
 const mscan = { params: [], fileName: '', search: '', onlyDiff: false };
 
+/** Справочник параметров из «MP8600 Image Platform User Manual». */
+const PARAM_DICT = { data: {}, loaded: false };
+
+async function loadParamDictionary() {
+  try {
+    const response = await fetch(`DOC/scanner-params.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!response.ok) return;
+    PARAM_DICT.data = await response.json();
+    PARAM_DICT.loaded = true;
+    if (mscan.params.length) renderMscan();
+    mlog(` справочник параметров: ${Object.keys(PARAM_DICT.data).length} записей (MP8600 User Manual)`);
+  } catch {
+    /* без справочника страница тоже работает */
+  }
+}
+
+function paramInfo(id) {
+  return PARAM_DICT.data[id] || null;
+}
+
+function splitValue(value) {
+  const text = String(value || '').trim();
+  if (!text) return { type: 'D', code: '' };
+  const type = text[0].toUpperCase() === 'H' ? 'H' : 'D';
+  return { type, code: text.slice(1).toUpperCase() };
+}
+
+function describeValue(id, value) {
+  const info = paramInfo(id);
+  const { type, code } = splitValue(value);
+  const label = info && info.values ? info.values[code] || '' : '';
+  return { type, code, label, name: info ? info.name : '', section: info ? info.section : '' };
+}
+
+function valueOptions(id) {
+  const info = paramInfo(id);
+  if (!info || !info.values) return [];
+  const entries = Object.entries(info.values).filter(([code]) => /^[0-9A-F]{1,4}$/.test(code));
+  return entries.length >= 2 ? entries : [];
+}
+
 /** Код 128B: последовательность полос/пробелов (1..4 модуля). */
 function code128Elements(text) {
   const values = [104];
@@ -583,7 +625,7 @@ function code128Elements(text) {
   return elements;
 }
 
-function renderBarcode(container, text) {
+function renderBarcode(container, text, maxWidth = 760) {
   const elements = code128Elements(text);
   const module = 2;
   const quiet = 12;
@@ -597,7 +639,7 @@ function renderBarcode(container, text) {
     if (el.bar) bars.push(`<rect x="${x}" y="0" width="${w}" height="${height}"/>`);
     x += w;
   }
-  const shown = Math.min(width, 760);
+  const shown = Math.min(width, maxWidth);
   container.innerHTML =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" ` +
     `width="${shown}" height="${Math.round((height * shown) / width)}" role="img" aria-label="${text}">` +
@@ -680,26 +722,72 @@ function renderMscan() {
     const tr = document.createElement('tr');
     tr.className = param.usr !== param.def ? 'changed' : '';
 
+    const info = paramInfo(param.id);
+
     const idCell = document.createElement('td');
     idCell.className = 'id';
     idCell.textContent = param.id;
+
+    const nameCell = document.createElement('td');
+    nameCell.className = 'param';
+    const nameLine = document.createElement('b');
+    nameLine.textContent = info ? info.name : '—';
+    nameCell.appendChild(nameLine);
+    if (info && info.section) {
+      const sectionLine = document.createElement('span');
+      sectionLine.textContent = info.section;
+      nameCell.appendChild(sectionLine);
+    } else {
+      const sectionLine = document.createElement('span');
+      sectionLine.textContent = 'нет в справочнике';
+      nameCell.appendChild(sectionLine);
+    }
 
     const defCell = document.createElement('td');
     defCell.className = 'def';
     defCell.textContent = param.def || '—';
 
     const usrCell = document.createElement('td');
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.value = param.usr;
-    input.maxLength = 8;
-    input.setAttribute('aria-label', `usr ${param.id}`);
-    input.addEventListener('input', () => {
-      param.usr = input.value.trim();
-      tr.classList.toggle('changed', param.usr !== param.def);
-      updateMscanStats();
-    });
-    usrCell.appendChild(input);
+    const options = valueOptions(param.id);
+    const { type, code } = splitValue(param.usr);
+
+    if (options.length && type === 'D') {
+      const select = document.createElement('select');
+      select.setAttribute('aria-label', `usr ${param.id}`);
+      for (const [value, label] of options) {
+        const option = document.createElement('option');
+        option.value = `D${value}`;
+        option.textContent = `${value}${label ? ` — ${label}` : ''}${info.default === value ? ' *' : ''}`;
+        select.appendChild(option);
+      }
+      if (!options.some(([value]) => value === code)) {
+        const option = document.createElement('option');
+        option.value = param.usr;
+        option.textContent = `${param.usr} (нет в инструкции)`;
+        select.appendChild(option);
+        tr.classList.add('invalid');
+      }
+      select.value = param.usr;
+      select.addEventListener('change', () => {
+        param.usr = select.value;
+        tr.classList.toggle('changed', param.usr !== param.def);
+        tr.classList.remove('invalid');
+        updateMscanStats();
+      });
+      usrCell.appendChild(select);
+    } else {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = param.usr;
+      input.maxLength = 8;
+      input.setAttribute('aria-label', `usr ${param.id}`);
+      input.addEventListener('input', () => {
+        param.usr = input.value.trim();
+        tr.classList.toggle('changed', param.usr !== param.def);
+        updateMscanStats();
+      });
+      usrCell.appendChild(input);
+    }
 
     const codeCell = document.createElement('td');
     const button = document.createElement('button');
@@ -709,18 +797,58 @@ function renderMscan() {
     button.addEventListener('click', () => showBarcode(param));
     codeCell.appendChild(button);
 
-    tr.append(idCell, defCell, usrCell, codeCell);
+    tr.append(idCell, nameCell, defCell, usrCell, codeCell);
     body.appendChild(tr);
   }
   updateMscanStats();
 }
 
-function showBarcode(param) {
+function barcodeDescription(param) {
   const value = `%${param.id}${param.usr}%`;
+  const info = describeValue(param.id, param.usr);
+  const parts = [value];
+  if (info.name) parts.push(`${param.id} «${info.name}»`);
+  parts.push(`${info.type === 'H' ? 'hex' : 'dec'} ${info.code}${info.label ? ` — ${info.label}` : ''}`);
+  return { value, text: parts.join(' · ') };
+}
+
+function showBarcode(param) {
+  const { value, text } = barcodeDescription(param);
   renderBarcode(UI.barcodeSvg, value);
-  UI.barcodeCaption.textContent = value;
+  UI.barcodeCaption.textContent = text;
   UI.barcodeBox.hidden = false;
-  mlog(` штрих-код настройки: ${value}`);
+  mlog(` штрих-код настройки: ${text}`);
+}
+
+/** Коды для всех изменённых параметров — применяются по одному. */
+function renderAllBarcodeCodes() {
+  const changed = mscan.params.filter((param) => param.usr !== param.def);
+  const list = (changed.length ? changed : mscan.params).slice(0, 60);
+  UI.barcodeGrid.innerHTML = '';
+
+  for (const param of list) {
+    const item = document.createElement('div');
+    item.className = 'barcode-item';
+
+    const holder = document.createElement('div');
+    renderBarcode(holder, `%${param.id}${param.usr}%`, 320);
+
+    const caption = document.createElement('div');
+    caption.className = 'cap';
+    caption.textContent = `%${param.id}${param.usr}%`;
+
+    const name = document.createElement('div');
+    name.className = 'name';
+    const info = describeValue(param.id, param.usr);
+    name.textContent = `${param.id} ${info.name}${info.label ? ` — ${info.label}` : ''}`.trim();
+
+    item.append(holder, caption, name);
+    UI.barcodeGrid.appendChild(item);
+  }
+
+  UI.barcodeAll.hidden = false;
+  mlog(` коды для применения: ${list.length} параметров`);
+  toast(`Готово кодов: ${list.length}`, 'success');
 }
 
 async function loadConfigFile(file) {
@@ -737,6 +865,7 @@ async function loadConfigFile(file) {
     UI.btnMscanTemplate.disabled = false;
     UI.btnMscanExport.disabled = false;
     UI.btnMscanReset.disabled = false;
+    UI.btnMscanCodes.disabled = false;
     renderMscan();
     mlog('command: r - read config params');
     mlog(` Файл: ${file.name} · параметров: ${mscan.params.length}`);
@@ -767,7 +896,10 @@ async function compareWithTemplate(file) {
       toast('Все параметры совпадают с шаблоном', 'success');
     } else {
       mlog(` различий: ${diffs.length} из ${mscan.params.length}`);
-      for (const item of diffs.slice(0, 25)) mlog(`  id ${item.id}: ${item.usr} ≠ ${item.tpl}`);
+      for (const item of diffs.slice(0, 25)) {
+        const info = paramInfo(item.id);
+        mlog(`  id ${item.id}${info ? ` «${info.name}»` : ''}: ${item.usr} ≠ ${item.tpl}`);
+      }
       if (diffs.length > 25) mlog(`  … ещё ${diffs.length - 25}`);
       toast(`Различий: ${diffs.length}`, 'warn');
     }
@@ -877,6 +1009,7 @@ function wireEvents() {
   });
   UI.btnMscanExport.addEventListener('click', exportConfig);
   UI.btnMscanReset.addEventListener('click', resetToDef);
+  UI.btnMscanCodes.addEventListener('click', renderAllBarcodeCodes);
   UI.mscanSearch.addEventListener('input', () => {
     mscan.search = UI.mscanSearch.value;
     renderMscan();
@@ -906,6 +1039,7 @@ function init() {
   renderProps();
   UI.propHealth.textContent = 'не проверялось';
 
+  loadParamDictionary();
   mlog('Mindeo scanner utility (web) · журнал в формате mscan V3.09');
   mlog(' command: i - read info (при подключении устройства)');
   mlog(' Готово. Загрузите params.xml, полученный командой r.');
@@ -917,6 +1051,6 @@ function init() {
 }
 
 // небольшой отладочный доступ: используется автотестами страницы
-window.__scanner = { decodeReport, guessSymbology, handleScan, state, UI, mscan, parseConfigXml, code128Elements, loadConfigFile, compareWithTemplate, showBarcode, exportConfig, resetToDef, mlog };
+window.__scanner = { decodeReport, guessSymbology, handleScan, state, UI, mscan, parseConfigXml, code128Elements, loadConfigFile, compareWithTemplate, showBarcode, exportConfig, resetToDef, mlog, PARAM_DICT, describeValue, renderAllBarcodeCodes };
 
 init();

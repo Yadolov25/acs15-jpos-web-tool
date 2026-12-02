@@ -194,7 +194,8 @@
     <p class="muted small">
       Утилита <b>mscan</b> (Debian) читает параметры командой <code>r</code> в XML-файл и записывает
       командой <code>w</code>. Здесь этот же файл можно открыть, отредактировать, сравнить с шаблоном
-      (<code>c</code>), сбросить к заводским значениям и выгрузить обратно.
+      (<code>c</code>), сбросить к заводским значениям и выгрузить обратно. Названия параметров и
+      допустимые значения взяты из «MP8600 Image Platform User Manual» (разделы 3-3…3-43).
     </p>
 
     <div class="mscan-toolbar">
@@ -205,6 +206,7 @@
       <button class="btn" id="btnMscanTemplate" type="button" disabled>Сравнить с шаблоном</button>
       <button class="btn" id="btnMscanExport" type="button" disabled>Скачать XML</button>
       <button class="btn ghost" id="btnMscanReset" type="button" disabled>Сбросить к def</button>
+      <button class="btn ghost" id="btnMscanCodes" type="button" disabled>Коды всех отличий</button>
       <span class="mscan-stats muted small" id="mscanStats">файл не загружен</span>
     </div>
 
@@ -216,10 +218,10 @@
     <div class="mscan-table-wrap">
       <table class="mscan-table">
         <thead>
-          <tr><th>ID</th><th>def</th><th>usr</th><th>штрих-код</th></tr>
+          <tr><th>ID</th><th>Параметр</th><th>def</th><th>usr</th><th>штрих-код</th></tr>
         </thead>
         <tbody id="mscanBody">
-          <tr><td colspan="4" class="mscan-empty muted">Загрузите params.xml, template.xml или from_to_scanner.xml</td></tr>
+          <tr><td colspan="5" class="mscan-empty muted">Загрузите params.xml, template.xml или from_to_scanner.xml</td></tr>
         </tbody>
       </table>
     </div>
@@ -231,6 +233,14 @@
         Формат как в комплекте поставки: <code>%</code> + id + значение + <code>%</code>
         (например <code>%0901D04%</code>). Отсканируйте код — сканер применит параметр.
       </p>
+    </div>
+
+    <div class="barcode-all" id="barcodeAll" hidden>
+      <div class="barcode-all-head">
+        <b>Коды для всех отличий</b>
+        <span class="muted small">Отсканируйте по порядку — каждый код применяет один параметр.</span>
+      </div>
+      <div class="barcode-grid" id="barcodeGrid"></div>
     </div>
 
     <input type="file" id="templateFile" accept=".xml,text/xml,application/xml" hidden>
