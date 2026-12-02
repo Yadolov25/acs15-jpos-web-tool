@@ -184,6 +184,70 @@
       эмуляции клавиатуры — перехватом ввода.
     </p>
   </section>
+  <!-- ============================ настройка mscan =========================== -->
+  <section class="card mscan-card">
+    <div class="card-head">
+      <h2>Настройка сканера · mscan</h2>
+      <span class="tag">конфигурация X5</span>
+    </div>
+
+    <p class="muted small">
+      Утилита <b>mscan</b> (Debian) читает параметры командой <code>r</code> в XML-файл и записывает
+      командой <code>w</code>. Здесь этот же файл можно открыть, отредактировать, сравнить с шаблоном
+      (<code>c</code>), сбросить к заводским значениям и выгрузить обратно.
+    </p>
+
+    <div class="mscan-toolbar">
+      <label class="btn primary file-label">
+        <input type="file" id="configFile" accept=".xml,text/xml,application/xml" hidden>
+        Загрузить XML
+      </label>
+      <button class="btn" id="btnMscanTemplate" type="button" disabled>Сравнить с шаблоном</button>
+      <button class="btn" id="btnMscanExport" type="button" disabled>Скачать XML</button>
+      <button class="btn ghost" id="btnMscanReset" type="button" disabled>Сбросить к def</button>
+      <span class="mscan-stats muted small" id="mscanStats">файл не загружен</span>
+    </div>
+
+    <div class="mscan-filters">
+      <input id="mscanSearch" type="search" placeholder="поиск по id параметра" autocomplete="off" disabled>
+      <label class="switch compact"><input type="checkbox" id="chkOnlyDiff" disabled><span>только отличия от def</span></label>
+    </div>
+
+    <div class="mscan-table-wrap">
+      <table class="mscan-table">
+        <thead>
+          <tr><th>ID</th><th>def</th><th>usr</th><th>штрих-код</th></tr>
+        </thead>
+        <tbody id="mscanBody">
+          <tr><td colspan="4" class="mscan-empty muted">Загрузите params.xml, template.xml или from_to_scanner.xml</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="barcode-box" id="barcodeBox" hidden>
+      <div class="barcode-svg" id="barcodeSvg"></div>
+      <div class="barcode-caption mono" id="barcodeCaption"></div>
+      <p class="muted small">
+        Формат как в комплекте поставки: <code>%</code> + id + значение + <code>%</code>
+        (например <code>%0901D04%</code>). Отсканируйте код — сканер применит параметр.
+      </p>
+    </div>
+
+    <input type="file" id="templateFile" accept=".xml,text/xml,application/xml" hidden>
+  </section>
+
+  <!-- ============================ журнал mscan ============================== -->
+  <section class="card mscan-log-card">
+    <div class="card-head">
+      <h2>Журнал утилиты mscan</h2>
+      <div class="log-tools">
+        <span class="counters" id="mscanLogCount">0 строк</span>
+        <button class="btn ghost small" id="btnMscanClearLog" type="button">Очистить</button>
+        <button class="btn ghost small" id="btnMscanSaveLog" type="button">Сохранить</button>
+      </div>
+    </div>
+    <div class="mscan-log" id="mscanLog" aria-live="polite"></div>
+  </section>
 </main>
 
 <footer class="footer">

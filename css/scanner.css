@@ -379,3 +379,185 @@
     grid-column: span 12;
   }
 }
+
+
+/* ------------------------------------------------------------ mscan config */
+
+.layout .mscan-card,
+.layout .mscan-log-card {
+  grid-column: span 12;
+}
+
+.mscan-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 10px;
+}
+
+.file-label {
+  cursor: pointer;
+}
+
+.mscan-stats {
+  margin-left: auto;
+}
+
+.mscan-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.mscan-filters input[type="search"] {
+  width: 280px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.mscan-table-wrap {
+  max-height: 380px;
+  overflow: auto;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+}
+
+.mscan-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.mscan-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel-2);
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line-2);
+}
+
+.mscan-table td {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.mscan-table tr.changed td {
+  background: #fff9ea;
+}
+
+.mscan-table .id {
+  font-family: var(--mono);
+  font-weight: 650;
+  width: 90px;
+}
+
+.mscan-table .def {
+  font-family: var(--mono);
+  color: var(--muted);
+  width: 90px;
+}
+
+.mscan-table input {
+  width: 96px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.mscan-table input:focus {
+  outline: none;
+  border-color: var(--lavender);
+  box-shadow: 0 0 0 3px rgba(182, 170, 240, 0.28);
+}
+
+.mscan-table .code-btn {
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+
+.mscan-empty {
+  text-align: center;
+  padding: 18px 12px;
+}
+
+.barcode-box {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  background: var(--panel-2);
+}
+
+.barcode-svg svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.barcode-caption {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--blue-2);
+}
+
+.barcode-box .muted {
+  margin: 8px 0 0;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------- mscan log */
+
+.mscan-log {
+  height: 240px;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: var(--log-bg);
+  padding: 10px 12px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #cfd6ea;
+}
+
+.mscan-log-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.mscan-log-line.warn {
+  color: #f2c46a;
+}
+
+.mscan-log-line.err {
+  color: #ff8f8f;
+}
+
+@media (max-width: 760px) {
+  .mscan-stats {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .mscan-filters input[type="search"] {
+    width: 100%;
+  }
+}

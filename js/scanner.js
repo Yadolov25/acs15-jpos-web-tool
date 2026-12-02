@@ -144,6 +144,7 @@ const state = {
   buffer: '',
   bufferStart: 0,
   bufferTimer: null,
+  mscanLog: [],
 };
 
 const UI = {};
@@ -196,6 +197,9 @@ function cacheElements() {
     'propDeviceDescription', 'propClaimed', 'propEnabled', 'propDataEvent', 'propDecode',
     'propScanData', 'propScanLabel', 'propScanType', 'propCount', 'propHealth',
     'btnCheckHealth', 'btnClearInput', 'toast',
+    'configFile', 'templateFile', 'btnMscanTemplate', 'btnMscanExport', 'btnMscanReset',
+    'mscanStats', 'mscanSearch', 'chkOnlyDiff', 'mscanBody', 'barcodeBox', 'barcodeSvg',
+    'barcodeCaption', 'mscanLog', 'mscanLogCount', 'btnMscanClearLog', 'btnMscanSaveLog',
   ];
   for (const id of ids) UI[id] = $(id);
 }
@@ -358,6 +362,14 @@ async function pickHid() {
     renderSteps();
     renderProps();
     UI.scanHint.textContent = 'Приём включён. Просканируйте штрих-код — данные появятся в окне выше.';
+
+    const vidHex = (device.vendorId || 0).toString(16).toUpperCase().padStart(4, '0');
+    const pidHex = (device.productId || 0).toString(16).toUpperCase().padStart(4, '0');
+    mlog('command: i - read info');
+    mlog(` Device: ${vidHex}:${pidHex}`);
+    mlog(` Product: ${device.productName || '—'}`);
+    mlog(` USB Serial Number: ${device.serialNumber || '—'}`);
+    mlog(' APP version: недоступно в браузере (нужен mscan или OPOS-драйвер)');
     toast(`HID-устройство открыто: ${device.productName || 'без имени'}`, 'success');
   } catch (err) {
     toast(`Не удалось открыть HID-устройство: ${err.message}`, 'error');
@@ -533,6 +545,259 @@ async function stepClose() {
   renderProps();
 }
 
+/* ------------------------------------------------------- настройка (mscan) */
+
+const CODE128_PATTERNS = `212222 222122 222221 121223 121322 131222 122213 122312 132212 221213
+221312 231212 112232 122132 122231 113222 123122 123221 223211 221132
+221231 213212 223112 312131 311222 321122 321221 312212 322112 322211
+212123 212321 232121 111323 131123 131321 112313 132113 132311 211313
+231113 231311 112133 112331 132131 113123 113321 133121 313121 211331
+231131 213113 213311 213131 311123 311321 331121 312113 312311 332111
+314111 221411 431111 111224 111422 121124 121421 141122 141221 112214
+112412 122114 122411 142112 142211 241211 221114 413111 241112 134111
+111242 121142 121241 114212 124112 124211 411212 421112 421211 212141
+214121 412121 111143 111341 131141 114113 114311 411113 411311 113141
+114131 311141 411131 211412 211214 211232 233111`.split(/\s+/);
+
+const mscan = { params: [], fileName: '', search: '', onlyDiff: false };
+
+/** Код 128B: последовательность полос/пробелов (1..4 модуля). */
+function code128Elements(text) {
+  const values = [104];
+  for (const ch of text) {
+    const code = ch.charCodeAt(0);
+    if (code < 32 || code > 126) throw new Error('символ вне таблицы Code 128B');
+    values.push(code - 32);
+  }
+  let sum = 104;
+  for (let index = 1; index < values.length; index += 1) sum += values[index] * index;
+  values.push(sum % 103, 106);
+
+  const elements = [];
+  values.forEach((value) => {
+    const pattern = value === 106 ? '2331112' : CODE128_PATTERNS[value];
+    for (let i = 0; i < pattern.length; i += 1) {
+      elements.push({ bar: i % 2 === 0, width: Number(pattern[i]) });
+    }
+  });
+  return elements;
+}
+
+function renderBarcode(container, text) {
+  const elements = code128Elements(text);
+  const module = 2;
+  const quiet = 12;
+  const total = elements.reduce((sum, el) => sum + el.width, 0) + quiet * 2;
+  const width = total * module;
+  const height = 90;
+  let x = quiet * module;
+  const bars = [];
+  for (const el of elements) {
+    const w = el.width * module;
+    if (el.bar) bars.push(`<rect x="${x}" y="0" width="${w}" height="${height}"/>`);
+    x += w;
+  }
+  const shown = Math.min(width, 760);
+  container.innerHTML =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" ` +
+    `width="${shown}" height="${Math.round((height * shown) / width)}" role="img" aria-label="${text}">` +
+    `<rect width="${width}" height="${height}" fill="#ffffff"/>` +
+    `<g fill="#111111">${bars.join('')}</g></svg>`;
+}
+
+function parseConfigXml(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.querySelector('parsererror')) throw new Error('не удалось разобрать XML');
+  const params = [];
+  for (const node of doc.querySelectorAll('Param')) {
+    const id = (node.getAttribute('id') || '').trim();
+    if (!id) continue;
+    const def = node.getAttribute('def') ?? node.getAttribute('file') ?? node.getAttribute('scan') ?? '';
+    const usr = node.getAttribute('usr') ?? node.getAttribute('scan') ?? node.getAttribute('file') ?? def;
+    params.push({ id, def, usr });
+  }
+  if (!params.length) throw new Error('в файле нет элементов <Param>');
+  return params;
+}
+
+function downloadText(name, text) {
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function mlog(message, level = 'L00') {
+  const now = new Date();
+  const pad = (value, width = 2) => String(value).padStart(width, '0');
+  const time = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}.${pad(now.getMilliseconds(), 3)}`;
+  const text = `${time} [${level}] ${message}`;
+
+  const line = document.createElement('div');
+  line.className = `mscan-log-line${level === 'ERR' ? ' err' : level === 'WRN' ? ' warn' : ''}`;
+  line.textContent = text;
+  UI.mscanLog.appendChild(line);
+  while (UI.mscanLog.childElementCount > 600) UI.mscanLog.firstElementChild.remove();
+  UI.mscanLog.scrollTop = UI.mscanLog.scrollHeight;
+
+  state.mscanLog.push(text);
+  UI.mscanLogCount.textContent = `${state.mscanLog.length} строк`;
+}
+
+function updateMscanStats() {
+  const changed = mscan.params.filter((param) => param.usr !== param.def).length;
+  UI.mscanStats.textContent = mscan.params.length
+    ? `${mscan.fileName} · параметров: ${mscan.params.length} · отличий: ${changed}`
+    : 'файл не загружен';
+}
+
+function renderMscan() {
+  const body = UI.mscanBody;
+  body.innerHTML = '';
+
+  const query = mscan.search.trim().toLowerCase();
+  const rows = mscan.params.filter((param) => {
+    if (query && !param.id.toLowerCase().includes(query) && !param.usr.toLowerCase().includes(query)) return false;
+    if (mscan.onlyDiff && param.usr === param.def) return false;
+    return true;
+  });
+
+  if (!rows.length) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 4;
+    td.className = 'mscan-empty muted';
+    td.textContent = mscan.params.length ? 'Ничего не найдено по фильтру.' : 'Загрузите XML с параметрами.';
+    tr.appendChild(td);
+    body.appendChild(tr);
+    updateMscanStats();
+    return;
+  }
+
+  for (const param of rows) {
+    const tr = document.createElement('tr');
+    tr.className = param.usr !== param.def ? 'changed' : '';
+
+    const idCell = document.createElement('td');
+    idCell.className = 'id';
+    idCell.textContent = param.id;
+
+    const defCell = document.createElement('td');
+    defCell.className = 'def';
+    defCell.textContent = param.def || '—';
+
+    const usrCell = document.createElement('td');
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = param.usr;
+    input.maxLength = 8;
+    input.setAttribute('aria-label', `usr ${param.id}`);
+    input.addEventListener('input', () => {
+      param.usr = input.value.trim();
+      tr.classList.toggle('changed', param.usr !== param.def);
+      updateMscanStats();
+    });
+    usrCell.appendChild(input);
+
+    const codeCell = document.createElement('td');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn ghost code-btn';
+    button.textContent = 'Код';
+    button.addEventListener('click', () => showBarcode(param));
+    codeCell.appendChild(button);
+
+    tr.append(idCell, defCell, usrCell, codeCell);
+    body.appendChild(tr);
+  }
+  updateMscanStats();
+}
+
+function showBarcode(param) {
+  const value = `%${param.id}${param.usr}%`;
+  renderBarcode(UI.barcodeSvg, value);
+  UI.barcodeCaption.textContent = value;
+  UI.barcodeBox.hidden = false;
+  mlog(` штрих-код настройки: ${value}`);
+}
+
+async function loadConfigFile(file) {
+  try {
+    const text = await file.text();
+    mscan.params = parseConfigXml(text);
+    mscan.fileName = file.name;
+    mscan.search = '';
+    mscan.onlyDiff = false;
+    UI.mscanSearch.value = '';
+    UI.chkOnlyDiff.checked = false;
+    UI.mscanSearch.disabled = false;
+    UI.chkOnlyDiff.disabled = false;
+    UI.btnMscanTemplate.disabled = false;
+    UI.btnMscanExport.disabled = false;
+    UI.btnMscanReset.disabled = false;
+    renderMscan();
+    mlog('command: r - read config params');
+    mlog(` Файл: ${file.name} · параметров: ${mscan.params.length}`);
+    toast(`Загружено параметров: ${mscan.params.length}`, 'success');
+  } catch (err) {
+    mlog(`error open file: ${err.message}`, 'ERR');
+    toast(`Не удалось открыть файл: ${err.message}`, 'error');
+  }
+}
+
+async function compareWithTemplate(file) {
+  try {
+    const template = parseConfigXml(await file.text());
+    const map = new Map(template.map((param) => [param.id, param]));
+    const diffs = [];
+    for (const param of mscan.params) {
+      const target = map.get(param.id);
+      if (!target) {
+        diffs.push({ id: param.id, usr: param.usr, tpl: '—' });
+      } else if (target.usr !== param.usr) {
+        diffs.push({ id: param.id, usr: param.usr, tpl: target.usr });
+      }
+    }
+
+    mlog('command: c - compare scanner params with params from file');
+    if (!diffs.length) {
+      mlog(`All parameters match to the file: ${file.name}`);
+      toast('Все параметры совпадают с шаблоном', 'success');
+    } else {
+      mlog(` различий: ${diffs.length} из ${mscan.params.length}`);
+      for (const item of diffs.slice(0, 25)) mlog(`  id ${item.id}: ${item.usr} ≠ ${item.tpl}`);
+      if (diffs.length > 25) mlog(`  … ещё ${diffs.length - 25}`);
+      toast(`Различий: ${diffs.length}`, 'warn');
+    }
+  } catch (err) {
+    mlog(`error open file: ${err.message}`, 'ERR');
+    toast(`Не удалось сравнить: ${err.message}`, 'error');
+  }
+}
+
+function exportConfig() {
+  const lines = ['<SysConfig DeviceType="">'];
+  for (const param of mscan.params) {
+    lines.push(`    <Param id="${param.id}" def="${param.def}" usr="${param.usr}" />`);
+  }
+  lines.push('</SysConfig>');
+  const base = mscan.fileName ? mscan.fileName.replace(/\.xml$/i, '') : 'params';
+  const name = `${base}-edited.xml`;
+  downloadText(name, `${lines.join('\n')}\n`);
+  mlog('command: w - write config params');
+  mlog(` файл для записи: ${name} → mscan w -f ${name}`);
+  toast('Файл выгружен', 'success');
+}
+
+function resetToDef() {
+  for (const param of mscan.params) param.usr = param.def;
+  renderMscan();
+  mlog(' сброс: usr = def для всех параметров');
+  toast('Значения usr сброшены к def', 'info');
+}
+
 /* --------------------------------------------------------------- действия */
 
 function checkHealth() {
@@ -598,6 +863,37 @@ function wireEvents() {
   UI.btnSaveLog.addEventListener('click', saveLog);
   UI.btnCheckHealth.addEventListener('click', checkHealth);
   UI.btnClearInput.addEventListener('click', clearInput);
+
+  UI.configFile.addEventListener('change', () => {
+    const file = UI.configFile.files && UI.configFile.files[0];
+    if (file) loadConfigFile(file);
+    UI.configFile.value = '';
+  });
+  UI.btnMscanTemplate.addEventListener('click', () => UI.templateFile.click());
+  UI.templateFile.addEventListener('change', () => {
+    const file = UI.templateFile.files && UI.templateFile.files[0];
+    if (file) compareWithTemplate(file);
+    UI.templateFile.value = '';
+  });
+  UI.btnMscanExport.addEventListener('click', exportConfig);
+  UI.btnMscanReset.addEventListener('click', resetToDef);
+  UI.mscanSearch.addEventListener('input', () => {
+    mscan.search = UI.mscanSearch.value;
+    renderMscan();
+  });
+  UI.chkOnlyDiff.addEventListener('change', () => {
+    mscan.onlyDiff = UI.chkOnlyDiff.checked;
+    renderMscan();
+  });
+  UI.btnMscanClearLog.addEventListener('click', () => {
+    state.mscanLog = [];
+    UI.mscanLog.innerHTML = '';
+    UI.mscanLogCount.textContent = '0 строк';
+  });
+  UI.btnMscanSaveLog.addEventListener('click', () => {
+    downloadText('mscan-log.txt', `${state.mscanLog.join('\n')}\n`);
+  });
+
   document.addEventListener('keydown', onKeyDown, true);
 }
 
@@ -610,6 +906,10 @@ function init() {
   renderProps();
   UI.propHealth.textContent = 'не проверялось';
 
+  mlog('Mindeo scanner utility (web) · журнал в формате mscan V3.09');
+  mlog(' command: i - read info (при подключении устройства)');
+  mlog(' Готово. Загрузите params.xml, полученный командой r.');
+
   if (!('hid' in navigator)) {
     UI.scanHint.textContent =
       'WebHID недоступен (нужен Chrome и адрес localhost или https). Можно проверить сканер в режиме клавиатуры.';
@@ -617,6 +917,6 @@ function init() {
 }
 
 // небольшой отладочный доступ: используется автотестами страницы
-window.__scanner = { decodeReport, guessSymbology, handleScan, state, UI };
+window.__scanner = { decodeReport, guessSymbology, handleScan, state, UI, mscan, parseConfigXml, code128Elements, loadConfigFile, compareWithTemplate, showBarcode, exportConfig, resetToDef, mlog };
 
 init();
