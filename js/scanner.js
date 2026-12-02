@@ -574,6 +574,7 @@ async function loadParamDictionary() {
     PARAM_DICT.data = await response.json();
     PARAM_DICT.loaded = true;
     if (mscan.params.length) renderMscan();
+    if (CATALOG.data) renderCatalog();
     mlog(` справочник параметров: ${Object.keys(PARAM_DICT.data).length} записей (MP8600 User Manual)`);
   } catch {
     /* без справочника страница тоже работает */
