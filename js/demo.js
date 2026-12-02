@@ -96,6 +96,11 @@ export class DemoScale {
     // Only ASCII chunks may be bootloader entry commands ("update" / "menu").
     if (/^[\x20-\x7e\r\n]*$/.test(text)) {
       this.textTail = (this.textTail + text).slice(-40);
+      if (/Gmode/i.test(this.textTail)) {
+        this.textTail = '';
+        this.emit(asciiBytes('X5VID=1A86;MODE=0\r\n'));
+        return;
+      }
       if (/update|menu/.test(this.textTail)) {
         this.enterBootloader();
         return;

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 100" role="img" aria-label="Адаптер USB-COM (CH340)">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e6e2f6"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfd4e6"/>
+      <stop offset="1" stop-color="#9aa3bf"/>
+    </linearGradient>
+    <linearGradient id="cable" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4c6ef5"/>
+      <stop offset="1" stop-color="#2f4bc4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- USB-A вилка -->
+  <rect x="8" y="42" width="46" height="36" rx="7" fill="url(#metal)" stroke="#7c86a3" stroke-width="1.5"/>
+  <rect x="14" y="51" width="30" height="18" rx="3" fill="#f4f5fb" stroke="#8f98b3" stroke-width="1.2"/>
+  <rect x="18" y="55" width="9" height="10" rx="1.5" fill="#8f98b3"/>
+  <rect x="31" y="55" width="9" height="10" rx="1.5" fill="#8f98b3"/>
+
+  <!-- кабель -->
+  <path d="M54 60h34" stroke="url(#cable)" stroke-width="12" stroke-linecap="round"/>
+  <path d="M54 60h34" stroke="#7f95ff" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- корпус адаптера -->
+  <rect x="88" y="34" width="86" height="52" rx="10" fill="url(#body)" stroke="#b9b2dd" stroke-width="1.6"/>
+  <rect x="98" y="46" width="26" height="20" rx="3" fill="#2b2f45"/>
+  <text x="111" y="60" font-family="ui-monospace, monospace" font-size="9" fill="#c9d2ff" text-anchor="middle">CH340</text>
+  <circle cx="140" cy="50" r="3.2" fill="#3ddc84"/>
+  <circle cx="140" cy="62" r="3.2" fill="#ffb020"/>
+  <text x="150" y="53" font-family="system-ui, sans-serif" font-size="7" fill="#6b7280">TX</text>
+  <text x="150" y="65" font-family="system-ui, sans-serif" font-size="7" fill="#6b7280">RX</text>
+
+  <!-- DB9 -->
+  <path d="M174 44h30a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6h-30z" fill="url(#metal)" stroke="#7c86a3" stroke-width="1.5"/>
+  <ellipse cx="206" cy="60" rx="8" ry="15" fill="#e9ecf6" stroke="#8f98b3" stroke-width="1.2"/>
+  <circle cx="206" cy="51" r="1.7" fill="#8f98b3"/>
+  <circle cx="202" cy="57" r="1.7" fill="#8f98b3"/>
+  <circle cx="210" cy="57" r="1.7" fill="#8f98b3"/>
+  <circle cx="202" cy="64" r="1.7" fill="#8f98b3"/>
+  <circle cx="210" cy="64" r="1.7" fill="#8f98b3"/>
+  <circle cx="206" cy="70" r="1.7" fill="#8f98b3"/>
+
+</svg>

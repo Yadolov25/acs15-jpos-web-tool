@@ -11,7 +11,7 @@ import { Device } from './device.js';
 import { DemoLink } from './demo.js';
 import { flashFirmware, verifyFirmwarePassword } from './flash.js';
 import * as P from './protocol.js';
-import { formatFileSize, toHex } from './hex.js';
+import { asciiBytes, formatFileSize, toHex } from './hex.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -37,7 +37,12 @@ const state = {
   weight: null,
   activeTab: 'tool',
   docs: { loaded: false, loading: false, items: [] },
+  specialUnlocked: false,
+  info: { version: null, vid: null, pid: null, uid: null, vidX5: null },
 };
+
+/** ASCII-запрос, ответ на который показывается в поле VID_X5. */
+const G_MODE_REQUEST = asciiBytes('Gmode\r\n');
 
 const UI = {};
 let modalState = null;
@@ -191,24 +196,29 @@ function askPassword(title, html) {
 function refreshButtons() {
   const active = state.connected && !state.flashing;
   const actionIds = [
-    'btnReadWeight', 'btnReadVersion', 'btnReadUid', 'btnZero', 'btnTare', 'btnGetTare',
-    'btnGross', 'btnNet', 'btnReadVid', 'btnReadPid', 'btnWritePid', 'btnGravity', 'btnSetPwd',
+    'btnReadWeight', 'btnGetInfo', 'btnKeySet', 'btnKeyZero', 'btnKeyPeel',
+    'btnGetTare', 'btnGross', 'btnNet', 'btnReadVid', 'btnReadPid', 'btnWritePid',
+    'btnGravity', 'btnSetPwd',
   ];
   for (const id of actionIds) if (UI[id]) UI[id].disabled = !active;
 
-  UI.btnConnect.disabled = state.connected || state.flashing;
-  UI.btnDisconnect.disabled = !state.connected || state.flashing;
-  UI.btnPickPort.disabled = state.connected || state.flashing;
-  UI.btnDemo.disabled = state.connected || state.flashing;
-  UI.btnRefreshPorts.disabled = state.connected || state.flashing;
-  UI.portSelect.disabled = state.connected || state.flashing;
-  UI.baudSelect.disabled = state.connected || state.flashing;
-  UI.btnFlash.disabled = !(active && state.file);
-  UI.chkPoll.disabled = !active;
-  UI.inputPid.disabled = !active;
-  UI.inputSetPwd.disabled = !active;
-  UI.inputFlashPwd.disabled = !state.connected || state.flashing;
-  UI.chkBootloader.disabled = state.flashing;
+  const setDisabled = (id, value) => {
+    if (UI[id]) UI[id].disabled = value;
+  };
+
+  setDisabled('btnConnect', state.connected || state.flashing);
+  setDisabled('btnDisconnect', !state.connected || state.flashing);
+  setDisabled('btnPickPort', state.connected || state.flashing);
+  setDisabled('btnDemo', state.connected || state.flashing);
+  setDisabled('btnRefreshPorts', state.connected || state.flashing);
+  setDisabled('portSelect', state.connected || state.flashing);
+  setDisabled('baudSelect', state.connected || state.flashing);
+  setDisabled('btnFlash', !(active && state.file));
+  setDisabled('chkPoll', !active);
+  setDisabled('inputPid', !active);
+  setDisabled('inputSetPwd', !active);
+  setDisabled('inputFlashPwd', !state.connected || state.flashing);
+  setDisabled('chkBootloader', state.flashing);
 }
 
 function setProgress(percent, text) {
@@ -341,7 +351,8 @@ async function connect() {
       if (version) break;
       await sleep(400);
     }
-    await readUid(true);
+    // версия, VID, PID, UID и VID_X5 — автоматически после подключения
+    await queryInfo(true);
     // one silent weight read so the big display is never left empty
     try {
       const weight = await state.device.readWeight(1500);
@@ -408,6 +419,7 @@ async function readVersion(silent = false) {
   try {
     const version = await state.device.readVersion(3000);
     state.version = version;
+    state.info.version = version;
     UI.valVersion.textContent = version;
     UI.valVersion.title = `Прошивка ${version}`;
     log(`Версия прошивки: ${version}`, 'success');
@@ -437,6 +449,7 @@ async function readUid(silent = false) {
   try {
     const uid = await state.device.readUid(2500);
     if (!uid) throw new Error('пустой ответ');
+    state.info.uid = uid;
     recordUid(uid);
     UI.valUid.textContent = P.groupUid(uid);
     UI.valUid.title = uid;
@@ -448,14 +461,108 @@ async function readUid(silent = false) {
   }
 }
 
+/* --------------------------------------------------------- семисегментный дисплей */
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+const SEGMENTS = {
+  0: 'abcdef',
+  1: 'bc',
+  2: 'abged',
+  3: 'abgcd',
+  4: 'fgbc',
+  5: 'afgcd',
+  6: 'afedcg',
+  7: 'abc',
+  8: 'abcdefg',
+  9: 'abcdfg',
+  '-': 'g',
+  ' ': '',
+};
+
+const SEG_GEOMETRY = {
+  a: [8, 3, 26, 6],
+  b: [35, 10, 6, 24],
+  c: [35, 40, 6, 24],
+  d: [8, 67, 26, 6],
+  e: [3, 40, 6, 24],
+  f: [3, 10, 6, 24],
+  g: [8, 35, 26, 6],
+};
+
+const DISPLAY = { cells: [] };
+
+function buildDisplay() {
+  if (!UI.scaleDigits) return;
+  UI.scaleDigits.innerHTML = '';
+  DISPLAY.cells = [];
+
+  for (let index = 0; index < 5; index += 1) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 44 76');
+    svg.setAttribute('class', 'seg');
+
+    const rects = {};
+    for (const [key, [x, y, width, height]] of Object.entries(SEG_GEOMETRY)) {
+      const rect = document.createElementNS(SVG_NS, 'rect');
+      rect.setAttribute('x', x);
+      rect.setAttribute('y', y);
+      rect.setAttribute('width', width);
+      rect.setAttribute('height', height);
+      rect.setAttribute('rx', 1.6);
+      svg.appendChild(rect);
+      rects[key] = rect;
+    }
+
+    const dot = document.createElementNS(SVG_NS, 'circle');
+    dot.setAttribute('cx', 41);
+    dot.setAttribute('cy', 68);
+    dot.setAttribute('r', 3);
+    dot.setAttribute('class', 'dot');
+    svg.appendChild(dot);
+
+    UI.scaleDigits.appendChild(svg);
+    DISPLAY.cells.push({ rects, dot });
+  }
+}
+
+/** Показать строку веса на 5-разрядном дисплее весов. */
+function renderDisplay(text) {
+  if (!DISPLAY.cells.length) buildDisplay();
+  if (!DISPLAY.cells.length) return;
+
+  const chars = [];
+  let pendingDot = false;
+  for (const ch of String(text == null ? '' : text)) {
+    if (ch === '.' || ch === ',') {
+      pendingDot = true;
+      continue;
+    }
+    chars.push({ ch, dot: pendingDot });
+    pendingDot = false;
+  }
+  if (pendingDot && chars.length) chars[chars.length - 1].dot = true;
+
+  while (chars.length < DISPLAY.cells.length) chars.unshift({ ch: ' ', dot: false });
+  const cells = chars.slice(-DISPLAY.cells.length);
+
+  cells.forEach((cell, index) => {
+    const target = DISPLAY.cells[index];
+    const active = SEGMENTS[cell.ch] || '';
+    for (const [key, rect] of Object.entries(target.rects)) {
+      rect.classList.toggle('on', active.includes(key));
+    }
+    target.dot.classList.toggle('on', !!cell.dot);
+  });
+}
+
 function applyWeight(weight) {
   state.weight = weight;
-  UI.valWeight.textContent = weight.netText;
+  renderDisplay(weight.netText);
   UI.valUnit.textContent = weight.unit;
   UI.valTare.textContent = `${weight.tareText} ${weight.unit}`;
-  UI.valSteady.textContent = weight.steady ? 'Стабильно' : 'Нестабильно';
-  UI.valSteady.className = `badge ${weight.steady ? 'steady' : 'unstable'}`;
-  UI.valWeight.classList.toggle('steady', weight.steady);
+  UI.valSteady.textContent = weight.steady ? 'стабильно' : 'нестабильно';
+  UI.valSteady.className = `scale-state${weight.steady ? '' : ' unstable'}`;
   UI.valWeightRaw.textContent = `status ${weight.status} · scale ${weight.scale}`;
 }
 
@@ -552,25 +659,95 @@ async function doMethod(kind) {
   }
 }
 
-async function readVidPid(type) {
-  if (!ensureConnected() || state.actionBusy) return;
-  state.actionBusy = true;
+function extractVid(text) {
+  const match = /vid\s*=\s*([0-9a-f]{2,8})/i.exec(text || '');
+  return match ? match[1].toUpperCase() : null;
+}
+
+function extractPid(text) {
+  const match = /sern\s*=\s*(.+)$/i.exec(text || '');
+  return match ? match[1].trim() : null;
+}
+
+function logHex(label, bytes) {
+  const text = toHex(bytes);
+  log(`${label === 'TX' ? 'HEX-запрос' : 'HEX-ответ'}: ${text || '(пусто)'}`, 'hex');
+}
+
+async function readVidField(silent = false) {
   try {
-    const text = await state.device.readVidPid(type);
-    const label = type === 1 ? 'VID' : 'PID';
-    log(`${label}: ${text || '—'}`, text ? 'success' : 'warn');
-    if (text) {
-      UI.valVidPid.textContent = text;
-      UI.valVidPid.title = text;
-      if (type === 2) {
-        const match = text.match(/sern=(.*)$/);
-        if (match) UI.inputPid.value = match[1].trim();
-      }
-    }
+    const text = await state.device.readVidPid(1);
+    const vid = extractVid(text) || text || null;
+    state.info.vid = vid;
+    UI.valVid.textContent = vid || '—';
+    UI.valVid.title = text || '';
+    if (!silent) log(`VID: ${vid || '—'}`, vid ? 'success' : 'warn');
+    return vid;
   } catch (err) {
-    log(`${type === 1 ? 'VID' : 'PID'} не прочитан: ${err.message}`, 'error');
+    UI.valVid.textContent = '—';
+    if (!silent) log(`VID не прочитан: ${err.message}`, 'warn');
+    return null;
+  }
+}
+
+async function readPidField(silent = false) {
+  try {
+    const text = await state.device.readVidPid(2);
+    const pid = extractPid(text) || text || null;
+    state.info.pid = pid;
+    UI.valPid.textContent = pid || '—';
+    UI.valPid.title = text || '';
+    if (pid && UI.inputPid) UI.inputPid.value = pid;
+    if (!silent) log(`PID: ${pid || '—'}`, pid ? 'success' : 'warn');
+    return pid;
+  } catch (err) {
+    UI.valPid.textContent = '—';
+    if (!silent) log(`PID не прочитан: ${err.message}`, 'warn');
+    return null;
+  }
+}
+
+/** VID_X5: ответ в HEX на ASCII-запрос "Gmode\r\n" (47 6D 6F 64 65 0D 0A). */
+async function readVidX5(silent = false) {
+  try {
+    logHex('TX', G_MODE_REQUEST);
+    const bytes = await state.device.requestRaw(G_MODE_REQUEST, { timeoutMs: 1600, idleMs: 180 });
+    logHex('RX', bytes);
+    const hex = toHex(bytes) || null;
+    state.info.vidX5 = hex;
+    UI.valVidX5.textContent = hex || 'нет ответа';
+    UI.valVidX5.title = hex || '';
+    if (!silent) log(`VID_X5: ${hex || 'нет ответа'}`, hex ? 'success' : 'warn');
+    return hex;
+  } catch (err) {
+    UI.valVidX5.textContent = 'нет ответа';
+    if (!silent) log(`VID_X5 не прочитан: ${err.message}`, 'warn');
+    return null;
+  }
+}
+
+/** Полный опрос: версия, VID, PID, UID, VID_X5. Вызывается после подключения. */
+async function queryInfo(silent = false) {
+  if (!state.connected || !state.device || state.actionBusy) return;
+  state.actionBusy = true;
+  if (UI.btnGetInfo) UI.btnGetInfo.disabled = true;
+  if (UI.infoHint) UI.infoHint.textContent = 'Опрос весов…';
+
+  try {
+    await readVersion(silent);
+    await readVidField(silent);
+    await readPidField(silent);
+    await readUid(silent);
+    await readVidX5(silent);
+    log(
+      `Информация: прошивка ${state.info.version || '—'} · VID ${state.info.vid || '—'} · ` +
+        `PID ${state.info.pid || '—'} · UID ${state.info.uid || '—'} · VID_X5 ${state.info.vidX5 || '—'}`,
+      'info',
+    );
   } finally {
     state.actionBusy = false;
+    if (UI.infoHint) UI.infoHint.textContent = 'Кнопка «Получить» — повторный опрос.';
+    refreshButtons();
   }
 }
 
@@ -816,6 +993,247 @@ function saveUidJournal() {
 /* -------------------------------------------------------------------------- */
 
 /* -------------------------------------------------------------------------- */
+/* спец. функции (пароль 3651340)                                            */
+/* -------------------------------------------------------------------------- */
+
+const SPECIAL_PASSWORD = '3651340';
+
+const HEX_COMMANDS = [
+  {
+    id: 'version',
+    name: 'Версия прошивки',
+    desc: 'Команда 0E — строка v1.v2.v3.',
+    frame: () => P.requestVersion(),
+    cmd: P.CMD.VERSION,
+    summary: (data) => P.parseVersion(data) || '—',
+  },
+  {
+    id: 'uid',
+    name: 'UID',
+    desc: 'Команда 1D — 12 байт UID.',
+    frame: () => P.requestUid(),
+    cmd: P.CMD.UID,
+    summary: (data) => P.groupUid(P.parseUid(data)),
+  },
+  {
+    id: 'vid',
+    name: 'VID',
+    desc: 'Команда 1E 01 — ASCII «mode=0 vid=…».',
+    frame: () => P.requestVidPid(1),
+    cmd: P.CMD.VID_PID,
+    summary: (data) => P.parseVidPid(data) || '—',
+  },
+  {
+    id: 'pid',
+    name: 'PID',
+    desc: 'Команда 1E 02 — ASCII «sern=…».',
+    frame: () => P.requestVidPid(2),
+    cmd: P.CMD.VID_PID,
+    summary: (data) => P.parseVidPid(data) || '—',
+  },
+  {
+    id: 'weight',
+    name: 'Вес (нетто)',
+    desc: 'Команда 20 — вес, стабильность, тара.',
+    frame: () => P.requestWeight(),
+    cmd: P.CMD.WEIGHT,
+    summary: (data) => {
+      const weight = P.parseWeight(data);
+      return weight ? `${weight.netText} ${weight.unit}` : '—';
+    },
+  },
+  {
+    id: 'gross',
+    name: 'Брутто',
+    desc: 'Команда 21 00 — вес брутто.',
+    frame: () => P.requestGrossWeight(0),
+    cmd: P.CMD.GROSS_WEIGHT,
+    summary: (data) => {
+      const weight = P.parseGrossWeight(data);
+      return weight ? `${weight.text} ${weight.unit}` : '—';
+    },
+  },
+  {
+    id: 'net',
+    name: 'Нетто (метод)',
+    desc: 'Команда 21 01 — вес нетто.',
+    frame: () => P.requestGrossWeight(1),
+    cmd: P.CMD.GROSS_WEIGHT,
+    summary: (data) => {
+      const weight = P.parseGrossWeight(data);
+      return weight ? `${weight.text} ${weight.unit}` : '—';
+    },
+  },
+  {
+    id: 'tare',
+    name: 'Тара (установить)',
+    desc: 'Команда 22 — статус 0 = успех.',
+    frame: () => P.requestTare(),
+    cmd: P.CMD.QU_PI,
+    summary: (data) => `status ${P.parseStatus(data)}`,
+  },
+  {
+    id: 'tare-value',
+    name: 'Значение тары',
+    desc: 'Команда 23 — текущая тара.',
+    frame: () => P.requestTareValue(),
+    cmd: P.CMD.HUI_PI,
+    summary: (data) => {
+      const weight = P.parseGrossWeight(data);
+      return weight ? `${weight.text} ${weight.unit}` : '—';
+    },
+  },
+  {
+    id: 'zero',
+    name: 'Обнуление',
+    desc: 'Команда 24 — статус 0 = успех.',
+    frame: () => P.requestZero(),
+    cmd: P.CMD.ZEROING,
+    summary: (data) => `status ${P.parseStatus(data)}`,
+  },
+  {
+    id: 'unit',
+    name: 'Единицы (кг)',
+    desc: 'Команда 07 01 — выбор единиц.',
+    frame: () => P.requestUnit(1),
+    cmd: P.CMD.UNIT,
+    summary: (data) => `status ${P.parseStatus(data)}`,
+  },
+  {
+    id: 'gmode',
+    name: 'Gmode (VID_X5)',
+    desc: 'ASCII-запрос 47 6D 6F 64 65 0D 0A, ответ выводится в HEX.',
+    raw: G_MODE_REQUEST,
+  },
+  {
+    id: 'gravity',
+    name: 'Гравитация (Москва)',
+    desc: 'Команда 12 — перезапись калибровки, требует пароль прошивки.',
+    frame: () => P.requestGravity(2),
+    cmd: P.CMD.GRAVITY_ACCELERATION,
+    summary: (data) => `status ${P.parseStatus(data)}`,
+    confirm: true,
+    confirmText: 'Команда перезапишет калибровку гравитации (Москва). Продолжить?',
+  },
+  {
+    id: 'update',
+    name: 'Режим обновления',
+    desc: 'Команда 0F — переход в загрузчик для прошивки.',
+    frame: () => P.requestFirmwareUpgrade(),
+    cmd: P.CMD.UPDATE_FIRMWARE,
+    summary: (data) => `status ${P.parseStatus(data)}`,
+    confirm: true,
+    confirmText: 'Весы перейдут в режим загрузчика. Продолжить?',
+  },
+];
+
+function buildHexList() {
+  if (!UI.hexList) return;
+  UI.hexList.innerHTML = '';
+  for (const entry of HEX_COMMANDS) {
+    const row = document.createElement('div');
+    row.className = 'hex-row';
+
+    const name = document.createElement('div');
+    name.className = 'hex-name';
+    name.textContent = entry.name;
+
+    const bytes = document.createElement('div');
+    bytes.className = 'hex-bytes';
+    bytes.textContent = entry.raw ? toHex(entry.raw) : toHex(entry.frame());
+
+    const desc = document.createElement('div');
+    desc.className = 'hex-desc';
+    desc.textContent = entry.desc;
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn ghost';
+    button.textContent = 'Тест';
+    button.addEventListener('click', () => runHexTest(entry));
+
+    row.append(name, bytes, desc, button);
+    UI.hexList.appendChild(row);
+  }
+}
+
+async function runHexTest(entry) {
+  if (!ensureConnected() || state.actionBusy) return;
+
+  if (entry.confirm) {
+    const confirmed = await showModal({
+      title: entry.name,
+      html: escapeHtml(entry.confirmText || 'Отправить команду?'),
+      okText: 'Отправить',
+      danger: true,
+    });
+    if (!confirmed) return;
+  }
+
+  state.actionBusy = true;
+  refreshButtons();
+  try {
+    if (entry.raw) {
+      logHex('TX', entry.raw);
+      const bytes = await state.device.requestRaw(entry.raw, { timeoutMs: 1600, idleMs: 200 });
+      logHex('RX', bytes);
+      const hex = toHex(bytes);
+      if (entry.id === 'gmode') {
+        state.info.vidX5 = hex || null;
+        UI.valVidX5.textContent = hex || 'нет ответа';
+      }
+      log(`${entry.name}: ${hex || 'нет ответа'}`, hex ? 'success' : 'warn');
+      return;
+    }
+
+    const frame = entry.frame();
+    logHex('TX', frame);
+    const response = await state.device.request(frame, entry.cmd, 3000, entry.name);
+    logHex('RX', response.raw);
+    const text = entry.summary ? entry.summary(response.data) : toHex(response.data);
+    log(`${entry.name}: ${text}`, 'success');
+  } catch (err) {
+    log(`${entry.name}: ${err.message}`, 'error');
+  } finally {
+    state.actionBusy = false;
+    refreshButtons();
+  }
+}
+
+async function openSpecial() {
+  if (!state.specialUnlocked) {
+    const value = await showModal({
+      title: 'Спец. функции',
+      html:
+        'Служебный раздел: калибровка, обновление прошивки, установка VID/PID и HEX-команды.<br>' +
+        'Введите пароль доступа.',
+      input: { type: 'password', maxLength: 16, placeholder: 'пароль' },
+      okText: 'Войти',
+    });
+    if (value == null) return;
+    if (String(value).trim() !== SPECIAL_PASSWORD) {
+      toast('Неверный пароль', 'error');
+      log('Спец. функции: неверный пароль', 'warn');
+      return;
+    }
+    state.specialUnlocked = true;
+    log('Спец. функции: доступ открыт', 'success');
+  }
+
+  document.body.classList.add('is-special');
+  if (UI.viewTool) UI.viewTool.hidden = true;
+  if (UI.viewDocs) UI.viewDocs.hidden = true;
+  if (UI.viewSpecial) UI.viewSpecial.hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function closeSpecial() {
+  document.body.classList.remove('is-special');
+  if (UI.viewSpecial) UI.viewSpecial.hidden = true;
+  setTab(state.activeTab === 'docs' ? 'docs' : 'tool');
+}
+
+/* -------------------------------------------------------------------------- */
 /* tabs                                                                      */
 /* -------------------------------------------------------------------------- */
 
@@ -1012,19 +1430,25 @@ async function loadDocs(force = false) {
 function cacheElements() {
   const ids = [
     'connPill', 'connDot', 'connText', 'serialSupport', 'portSelect', 'baudSelect', 'btnRefreshPorts',
-    'btnConnect', 'btnDisconnect', 'btnPickPort', 'btnDemo', 'devTag', 'valVersion', 'valUid', 'valVidPid',
-    'valWeight', 'valUnit', 'valSteady', 'valTare', 'valWeightRaw', 'btnReadWeight', 'chkPoll',
-    'btnReadVersion', 'btnReadUid', 'btnZero', 'btnTare', 'btnGetTare', 'btnGross', 'btnNet',
-    'methodResponses', 'btnReadVid', 'btnReadPid', 'inputPid', 'btnWritePid', 'selectCity', 'btnGravity',
-    'inputSetPwd', 'btnSetPwd', 'flashTag', 'dropZone', 'fileInput', 'fileInfo', 'inputFlashPwd',
-    'chkBootloader', 'btnFlash', 'progressBar', 'progressText', 'flashHint', 'counters', 'chkHexLog',
-    'btnUidLog', 'btnClearLog', 'btnSaveLog', 'log', 'modal', 'modalTitle', 'modalText', 'modalField',
-    'modalInput', 'modalCancel', 'modalOk', 'toast', 'tab-btn-tool', 'tab-btn-docs', 'viewTool',
-    'viewDocs', 'docsCount', 'docList', 'docsEmpty', 'docsSearch', 'btnDocsRefresh', 'tabsInfo',
+    'btnConnect', 'btnDisconnect', 'btnPickPort', 'btnDemo',
+    'btnGetInfo', 'valVersion', 'valVid', 'valPid', 'valUid', 'valVidX5', 'infoHint',
+    'devTag', 'scaleDigits', 'valUnit', 'valSteady', 'valTare', 'valWeightRaw', 'btnReadWeight', 'chkPoll',
+    'btnKeySet', 'btnKeyZero', 'btnKeyPeel',
+    'btnGetTare', 'btnGross', 'btnNet', 'methodResponses',
+    'selectCity', 'btnGravity', 'inputSetPwd', 'btnSetPwd',
+    'inputPid', 'btnReadVid', 'btnReadPid', 'btnWritePid',
+    'flashTag', 'dropZone', 'fileInput', 'fileInfo', 'inputFlashPwd', 'chkBootloader', 'btnFlash',
+    'progressBar', 'progressText', 'flashHint',
+    'counters', 'chkHexLog', 'btnUidLog', 'btnClearLog', 'btnSaveLog', 'log',
+    'btnSpecial', 'viewSpecial', 'btnSpecialBack', 'specialTag', 'hexList',
+    'tab-btn-tool', 'tab-btn-docs', 'viewTool', 'viewDocs', 'docsCount', 'docList', 'docsEmpty',
+    'docsSearch', 'btnDocsRefresh', 'tabsInfo',
+    'modal', 'modalTitle', 'modalText', 'modalField', 'modalInput', 'modalCancel', 'modalOk', 'toast',
   ];
   for (const id of ids) UI[id] = $(id);
   UI.tabBtnTool = UI['tab-btn-tool'];
   UI.tabBtnDocs = UI['tab-btn-docs'];
+  UI.mainTabs = $('mainTabs');
 }
 
 function wireEvents() {
@@ -1059,8 +1483,7 @@ function wireEvents() {
     await connect();
   });
 
-  UI.btnReadVersion.addEventListener('click', () => readVersion(false));
-  UI.btnReadUid.addEventListener('click', () => readUid(false));
+  UI.btnGetInfo.addEventListener('click', () => queryInfo(false));
   UI.btnReadWeight.addEventListener('click', readWeightOnce);
   UI.chkPoll.addEventListener('change', () => {
     if (UI.chkPoll.checked) {
@@ -1071,14 +1494,20 @@ function wireEvents() {
     }
   });
 
-  UI.btnZero.addEventListener('click', () => doMethod('zero'));
-  UI.btnTare.addEventListener('click', () => doMethod('tare'));
+  // клавиши на панели весов
+  UI.btnKeySet.addEventListener('click', () => {
+    toast('SET: вход в настройки весов пока не реализован', 'warn');
+    log('SET: функция входа в настройки весов пока не реализована', 'warn');
+  });
+  UI.btnKeyZero.addEventListener('click', () => doMethod('zero'));
+  UI.btnKeyPeel.addEventListener('click', () => doMethod('tare'));
+
   UI.btnGetTare.addEventListener('click', () => doMethod('getTare'));
   UI.btnGross.addEventListener('click', () => doMethod('gross'));
   UI.btnNet.addEventListener('click', () => doMethod('net'));
 
-  UI.btnReadVid.addEventListener('click', () => readVidPid(1));
-  UI.btnReadPid.addEventListener('click', () => readVidPid(2));
+  UI.btnReadVid.addEventListener('click', () => readVidField(false));
+  UI.btnReadPid.addEventListener('click', () => readPidField(false));
   UI.btnWritePid.addEventListener('click', writePid);
   UI.inputPid.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') writePid();
@@ -1134,6 +1563,9 @@ function wireEvents() {
   UI.btnSaveLog.addEventListener('click', saveLog);
   UI.btnUidLog.addEventListener('click', saveUidJournal);
 
+  UI.btnSpecial.addEventListener('click', openSpecial);
+  UI.btnSpecialBack.addEventListener('click', closeSpecial);
+
   UI.modalOk.addEventListener('click', () => closeModal(modalState && modalState.hasInput ? UI.modalInput.value : true));
   UI.modalCancel.addEventListener('click', () => closeModal(null));
   UI.modal.addEventListener('click', (event) => {
@@ -1149,7 +1581,12 @@ function wireEvents() {
       }
       return;
     }
-    if (event.key === 'Escape' && state.connected && !state.flashing) disconnect();
+    if (event.key !== 'Escape') return;
+    if (!UI.viewSpecial.hidden) {
+      closeSpecial();
+      return;
+    }
+    if (state.connected && !state.flashing) disconnect();
   });
 
   UI.tabBtnTool.addEventListener('click', () => setTab('tool'));
@@ -1178,6 +1615,9 @@ function wireEvents() {
 
 async function init() {
   cacheElements();
+  buildDisplay();
+  renderDisplay('0');
+  buildHexList();
 
   for (const rate of BAUD_RATES) {
     const option = document.createElement('option');

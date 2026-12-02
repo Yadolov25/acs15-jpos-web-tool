@@ -33,6 +33,13 @@ export class ByteQueue {
     this.buffer = new Uint8Array(0);
   }
 
+  /** Take everything buffered so far (and clear it). */
+  take() {
+    const out = this.buffer;
+    this.buffer = new Uint8Array(0);
+    return out;
+  }
+
   _wake() {
     const pending = this.wakeups;
     this.wakeups = [];

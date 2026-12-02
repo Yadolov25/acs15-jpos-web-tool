@@ -164,6 +164,45 @@ export class Device {
     return parseVidPid(res.data);
   }
 
+  /**
+   * Send raw bytes (not an MII frame, e.g. ASCII "Gmode\r\n") and collect
+   * whatever the scale answers within `timeoutMs`, stopping after `idleMs`
+   * without new data.
+   * @returns {Promise<Uint8Array>}
+   */
+  async requestRaw(bytes, { timeoutMs = 1500, idleMs = 160 } = {}) {
+    const queue = this.enterRaw();
+    const chunks = [];
+    try {
+      if (this.hooks.onTx) this.hooks.onTx(bytes);
+      await this.link.write(bytes);
+      const deadline = Date.now() + timeoutMs;
+      let lastData = Date.now();
+      while (Date.now() < deadline) {
+        if (queue.length) {
+          chunks.push(queue.take());
+          lastData = Date.now();
+          continue;
+        }
+        if (Date.now() - lastData > idleMs) break;
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+    } finally {
+      this.exitRaw();
+    }
+
+    let total = 0;
+    for (const chunk of chunks) total += chunk.length;
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      out.set(chunk, offset);
+      offset += chunk.length;
+    }
+    if (out.length && this.hooks.onRxRaw) this.hooks.onRxRaw(out);
+    return out;
+  }
+
   /** Generic "first payload byte is a status" command. */
   async readStatus(frame, cmd, timeoutMs = 3000, label) {
     const res = await this.request(frame, cmd, timeoutMs, label);

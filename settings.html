@@ -6,7 +6,7 @@
 <title>Настройка весов · DKP ACS-15</title>
 <meta name="acs15-server" content="static">
 <link rel="stylesheet" href="css/app.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101828'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='14' fill='%2345d3a0' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b5bdb'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='13' fill='%23ffffff' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 <header class="topbar">
@@ -23,102 +23,177 @@
   </div>
 </header>
 
-<nav class="tabs" role="tablist" aria-label="Разделы">
+<nav class="tabs" role="tablist" aria-label="Разделы" id="mainTabs">
   <button class="tab is-active" id="tab-btn-tool" data-tab="tool" role="tab" aria-selected="true" aria-controls="viewTool">Инструмент</button>
   <button class="tab" id="tab-btn-docs" data-tab="docs" role="tab" aria-selected="false" aria-controls="viewDocs">Документация</button>
   <span class="tabs-info muted small" id="tabsInfo"></span>
 </nav>
 
 <main class="layout" id="viewTool" role="tabpanel" aria-labelledby="tab-btn-tool">
-  <!-- ============================== LEFT COLUMN ============================== -->
-  <div class="col">
-    <section class="card">
-      <div class="card-head">
-        <h2>Подключение</h2>
-        <span class="tag" id="serialSupport">Web Serial</span>
-      </div>
-      <div class="grid-3">
-        <label class="field">
-          <span>Порт</span>
-          <select id="portSelect"></select>
-        </label>
-        <label class="field">
-          <span>Скорость</span>
-          <select id="baudSelect"></select>
-        </label>
-        <button class="btn ghost icon" id="btnRefreshPorts" title="Обновить список портов">⟳</button>
-      </div>
-      <div class="row gap">
-        <button class="btn primary" id="btnConnect">Подключить</button>
-        <button class="btn" id="btnDisconnect" disabled>Отключить</button>
-        <button class="btn ghost" id="btnPickPort">Выбрать порт…</button>
-        <button class="btn ghost small" id="btnDemo" title="Виртуальные весы для проверки интерфейса без оборудования">Демо</button>
-      </div>
-      <p class="muted small">Web Serial: Chrome / Edge 89+. Нужен установленный драйвер USB-COM (CH340, CP210x, FTDI).</p>
-    </section>
+  <!-- ================================ подключение ============================ -->
+  <section class="card connect-card">
+    <div class="card-head">
+      <h2>Подключение весов</h2>
+      <span class="tag" id="serialSupport">Web Serial</span>
+    </div>
 
-    <section class="card device">
-      <div class="card-head">
-        <h2>Устройство</h2>
-        <span class="tag" id="devTag">ACS-15</span>
-      </div>
-      <div class="kv-grid">
-        <div class="kv"><span>Прошивка</span><b id="valVersion">—</b></div>
-        <div class="kv"><span>UID</span><b id="valUid" class="mono">—</b></div>
-        <div class="kv"><span>VID / PID</span><b id="valVidPid" class="mono">—</b></div>
-      </div>
-
-      <div class="scale-display">
-        <div class="weight-line">
-          <span id="valWeight" class="weight-value">0</span>
-          <span id="valUnit" class="weight-unit">кг</span>
+    <div class="connect-body">
+      <div class="connect-controls">
+        <div class="grid-2">
+          <label class="field">
+            <span>Порт</span>
+            <select id="portSelect"></select>
+          </label>
+          <label class="field">
+            <span>Скорость</span>
+            <select id="baudSelect"></select>
+          </label>
         </div>
-        <div class="weight-meta">
-          <span class="badge" id="valSteady">нет данных</span>
-          <span>Тара: <b id="valTare">0</b></span>
-          <span class="muted small" id="valWeightRaw"></span>
+        <div class="row gap wrap">
+          <button class="btn primary" id="btnConnect">Подключить</button>
+          <button class="btn" id="btnDisconnect" disabled>Отключить</button>
+          <button class="btn ghost" id="btnPickPort">Выбрать порт…</button>
+          <button class="btn ghost icon" id="btnRefreshPorts" title="Обновить список портов" aria-label="Обновить список портов">⟳</button>
+          <button class="btn ghost small" id="btnDemo" title="Виртуальные весы для проверки интерфейса без оборудования">Демо</button>
+        </div>
+        <p class="callout warn">
+          <b>Функционал работает только в Google Chrome.</b>
+          Web Serial доступен в Chrome / Edge 89+ и только на странице
+          <code>http://localhost</code> или <code>https://</code>.
+          Для кабеля USB-COM нужен драйвер CH340 (CP210x, FTDI — аналогично).
+        </p>
+      </div>
+
+      <figure class="usbcom">
+        <img src="img/usb-com.svg" alt="Кабель-адаптер USB-COM на микросхеме CH340" width="260" height="120">
+        <figcaption>USB-COM · CH340</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ================================ информация ============================= -->
+  <section class="card info-card">
+    <div class="card-head">
+      <h2>Информация</h2>
+      <button class="btn small" id="btnGetInfo" disabled>Получить</button>
+    </div>
+
+    <dl class="info-grid">
+      <div class="info-item">
+        <dt>Версия прошивки</dt>
+        <dd id="valVersion">—</dd>
+      </div>
+      <div class="info-item">
+        <dt>VID</dt>
+        <dd id="valVid" class="mono">—</dd>
+      </div>
+      <div class="info-item">
+        <dt>PID</dt>
+        <dd id="valPid" class="mono">—</dd>
+      </div>
+      <div class="info-item">
+        <dt>UID</dt>
+        <dd id="valUid" class="mono">—</dd>
+      </div>
+      <div class="info-item info-wide">
+        <dt>VID_X5 <span class="muted small">· HEX-ответ на запрос <code>47 6D 6F 64 65 0D 0A</code></span></dt>
+        <dd id="valVidX5" class="mono hex">—</dd>
+      </div>
+    </dl>
+
+    <p class="muted small" id="infoHint">Считывается автоматически сразу после подключения. Кнопка «Получить» — повторный опрос.</p>
+  </section>
+
+  <!-- ================================ устройство ============================= -->
+  <section class="card device-card">
+    <div class="card-head">
+      <h2>Устройство</h2>
+      <span class="tag" id="devTag">ACS-15</span>
+    </div>
+
+    <div class="scale-panel">
+      <div class="scale-lcd">
+        <div class="scale-digits" id="scaleDigits" aria-hidden="true"></div>
+        <div class="scale-lcd-meta">
+          <span class="scale-unit" id="valUnit">кг</span>
+          <span class="scale-state" id="valSteady">нет данных</span>
         </div>
       </div>
 
-      <div class="row wrap gap">
-        <button class="btn" id="btnReadWeight">Получить вес</button>
-        <label class="switch"><input type="checkbox" id="chkPoll"><span>Автоопрос</span></label>
-        <button class="btn ghost" id="btnReadVersion">Версия</button>
-        <button class="btn ghost" id="btnReadUid">UID</button>
+      <div class="scale-keys">
+        <button class="key key-set" id="btnKeySet" type="button">
+          <span class="key-num">1</span>
+          <span class="key-dot"></span>
+          <b>SET</b>
+          <small>вход в настройки</small>
+        </button>
+        <button class="key key-zero" id="btnKeyZero" type="button">
+          <span class="key-num">2</span>
+          <span class="key-dot"></span>
+          <b>ZERO</b>
+          <small>обнуление</small>
+        </button>
+        <button class="key key-peel" id="btnKeyPeel" type="button">
+          <span class="key-num">3</span>
+          <span class="key-dot"></span>
+          <b>PEEL</b>
+          <small>тара</small>
+        </button>
       </div>
-    </section>
+    </div>
 
-    <section class="card">
-      <div class="card-head"><h2>Методы</h2></div>
-      <div class="row wrap gap">
-        <button class="btn action" id="btnZero"><b>Zero</b><small>обнуление</small></button>
-        <button class="btn action" id="btnTare"><b>Tare</b><small>тара</small></button>
-        <button class="btn action" id="btnGetTare"><b>Get Tare</b><small>тара + вес</small></button>
-        <button class="btn action" id="btnGross"><b>Gross</b><small>брутто</small></button>
-        <button class="btn action" id="btnNet"><b>Net</b><small>нетто</small></button>
-      </div>
-      <ul class="responses" id="methodResponses"></ul>
-    </section>
+    <div class="row wrap gap device-actions">
+      <button class="btn" id="btnReadWeight">Получить вес</button>
+      <label class="switch"><input type="checkbox" id="chkPoll"><span>Автоопрос</span></label>
+      <span class="muted small">Тара: <b id="valTare">0</b></span>
+      <span class="muted small" id="valWeightRaw"></span>
+    </div>
+  </section>
 
-    <section class="card">
-      <div class="card-head"><h2>VID / PID</h2></div>
-      <div class="row wrap gap">
-        <button class="btn ghost" id="btnReadVid">Read Vid</button>
-        <button class="btn ghost" id="btnReadPid">Read Pid</button>
+  <!-- ================================= методы ================================ -->
+  <section class="card methods-card">
+    <div class="card-head"><h2>Методы</h2></div>
+    <div class="row wrap gap">
+      <button class="btn small" id="btnGetTare" disabled>Get Tare</button>
+      <button class="btn small" id="btnGross" disabled>Gross</button>
+      <button class="btn small" id="btnNet" disabled>Net</button>
+    </div>
+    <ul class="responses" id="methodResponses"></ul>
+  </section>
+
+  <!-- ================================= журнал ================================ -->
+  <section class="card log-card">
+    <div class="card-head">
+      <h2>Журнал</h2>
+      <div class="log-tools">
+        <span class="counters" id="counters">RX 0 · TX 0</span>
+        <label class="switch compact"><input type="checkbox" id="chkHexLog"><span>HEX</span></label>
+        <button class="btn ghost small" id="btnUidLog">UID-журнал</button>
+        <button class="btn ghost small" id="btnClearLog">Очистить</button>
+        <button class="btn ghost small" id="btnSaveLog">Сохранить</button>
       </div>
-      <div class="row gap">
-        <label class="field grow">
-          <span>PID <span class="muted">(≤ 16 символов)</span></span>
-          <input id="inputPid" type="text" maxlength="16" placeholder="например 0001234" autocomplete="off">
-        </label>
-        <button class="btn" id="btnWritePid">Записать</button>
-      </div>
-      <p class="muted small">Кадр: <code>1F</code> + ASCII «sern=&lt;pid&gt;», дополненный пробелами до 21 символа.</p>
-    </section>
+    </div>
+    <div class="log" id="log" aria-live="polite"></div>
+  </section>
+</main>
+
+<button class="fab" id="btnSpecial" type="button">
+  <span class="fab-icon" aria-hidden="true">⚙</span>
+  Спец. функции
+</button>
+
+<!-- ============================= спец. функции ============================== -->
+<section class="special" id="viewSpecial" hidden>
+  <div class="special-head">
+    <button class="btn ghost" id="btnSpecialBack">← Назад</button>
+    <div class="special-title">
+      <h1>Спец. функции</h1>
+      <p class="muted small">Калибровка, прошивка, VID/PID и HEX-команды</p>
+    </div>
+    <span class="tag" id="specialTag">доступ открыт</span>
   </div>
 
-  <!-- ============================== RIGHT COLUMN ============================== -->
-  <div class="col">
+  <div class="special-grid">
     <section class="card">
       <div class="card-head"><h2>Калибровка: гравитация</h2></div>
       <div class="row wrap gap">
@@ -129,7 +204,7 @@
             <option value="2">Moscow — g = 9.8156</option>
           </select>
         </label>
-        <button class="btn" id="btnGravity">Записать</button>
+        <button class="btn" id="btnGravity" disabled>Записать</button>
       </div>
       <p class="muted small">Команда <code>12</code> + 4 байта big-endian. Требует пароль прошивки.</p>
     </section>
@@ -141,9 +216,25 @@
           <span>Пароль (8 символов)</span>
           <input id="inputSetPwd" type="text" maxlength="8" placeholder="••••••••" autocomplete="off">
         </label>
-        <button class="btn" id="btnSetPwd">Проверить / задать</button>
+        <button class="btn" id="btnSetPwd" disabled>Проверить / задать</button>
       </div>
       <p class="muted small">Команда <code>11 00</code> + 8 байт пароля. Заводской пароль указан в комплекте прошивки (<code>passw.txt</code>).</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Установка VID / PID</h2></div>
+      <div class="row wrap gap">
+        <button class="btn ghost small" id="btnReadVid" disabled>Read Vid</button>
+        <button class="btn ghost small" id="btnReadPid" disabled>Read Pid</button>
+      </div>
+      <div class="row gap">
+        <label class="field grow">
+          <span>PID <span class="muted">(≤ 16 символов)</span></span>
+          <input id="inputPid" type="text" maxlength="16" placeholder="например 0001234" autocomplete="off">
+        </label>
+        <button class="btn" id="btnWritePid" disabled>Записать</button>
+      </div>
+      <p class="muted small">Кадр: <code>1F</code> + ASCII «sern=&lt;pid&gt;», дополненный пробелами до 21 символа.</p>
     </section>
 
     <section class="card flash">
@@ -187,22 +278,20 @@
       </p>
     </section>
 
-    <section class="card log-card">
+    <section class="card hex-card">
       <div class="card-head">
-        <h2>Журнал</h2>
-        <div class="log-tools">
-          <span class="counters" id="counters">RX 0 · TX 0</span>
-          <label class="switch compact"><input type="checkbox" id="chkHexLog"><span>HEX</span></label>
-          <button class="btn ghost small" id="btnUidLog">UID-журнал</button>
-          <button class="btn ghost small" id="btnClearLog">Очистить</button>
-          <button class="btn ghost small" id="btnSaveLog">Сохранить</button>
-        </div>
+        <h2>HEX-команды</h2>
+        <span class="tag">справочник</span>
       </div>
-      <div class="log" id="log" aria-live="polite"></div>
+      <p class="muted small">
+        Кнопка «Тест» отправляет команду в весы и пишет в журнал HEX запроса и HEX ответа отдельными строками.
+      </p>
+      <div class="hex-list" id="hexList"></div>
     </section>
   </div>
-</main>
+</section>
 
+<!-- ================================ документация =========================== -->
 <section class="docs-view" id="viewDocs" role="tabpanel" aria-labelledby="tab-btn-docs" hidden>
   <div class="docs-head">
     <div>
