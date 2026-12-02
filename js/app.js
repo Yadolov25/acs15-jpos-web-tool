@@ -100,25 +100,39 @@ const LOG_TAGS = { info: 'INFO', success: 'OK', warn: 'WARN', error: 'ERR', tx: 
 function log(message, level = 'info') {
   const time = timeString();
   const tag = LOG_TAGS[level] || 'INFO';
-
-  const line = document.createElement('div');
-  line.className = `log-line ${level}`;
-  const t = document.createElement('span');
-  t.className = 't';
-  t.textContent = time;
-  const g = document.createElement('span');
-  g.className = 'tag';
-  g.textContent = tag;
-  const m = document.createElement('span');
-  m.className = 'msg';
-  m.textContent = message;
-  line.append(t, g, m);
-
-  UI.log.appendChild(line);
-  while (UI.log.childElementCount > MAX_LOG_LINES) UI.log.firstElementChild.remove();
-  UI.log.scrollTop = UI.log.scrollHeight;
-
   state.logText.push(`[${time}] ${tag.padEnd(4)} ${message}`);
+
+  // Журнал дублируется: основной раздел и «Спец. функции».
+  for (const target of [UI.log, UI.logSpecial]) {
+    if (!target) continue;
+    const line = document.createElement('div');
+    line.className = `log-line ${level}`;
+    const t = document.createElement('span');
+    t.className = 't';
+    t.textContent = time;
+    const g = document.createElement('span');
+    g.className = 'tag';
+    g.textContent = tag;
+    const m = document.createElement('span');
+    m.className = 'msg';
+    m.textContent = message;
+    line.append(t, g, m);
+    target.appendChild(line);
+    while (target.childElementCount > MAX_LOG_LINES) target.firstElementChild.remove();
+    target.scrollTop = target.scrollHeight;
+  }
+}
+
+function clearLog() {
+  for (const target of [UI.log, UI.logSpecial]) if (target) target.innerHTML = '';
+  state.logText = [];
+}
+
+function setHexLog(value) {
+  state.hexLog = !!value;
+  if (UI.chkHexLog) UI.chkHexLog.checked = state.hexLog;
+  if (UI.chkHexLogSpecial) UI.chkHexLogSpecial.checked = state.hexLog;
+  log(state.hexLog ? 'Показ кадров в HEX включён' : 'Показ кадров в HEX выключен', 'info');
 }
 
 function logFrame(direction, bytes) {
@@ -1440,6 +1454,7 @@ function cacheElements() {
     'flashTag', 'dropZone', 'fileInput', 'fileInfo', 'inputFlashPwd', 'chkBootloader', 'btnFlash',
     'progressBar', 'progressText', 'flashHint',
     'counters', 'chkHexLog', 'btnUidLog', 'btnClearLog', 'btnSaveLog', 'log',
+    'logSpecial', 'countersSpecial', 'chkHexLogSpecial', 'btnClearLogSpecial', 'btnSaveLogSpecial',
     'btnSpecial', 'viewSpecial', 'btnSpecialBack', 'specialTag', 'hexList',
     'tab-btn-tool', 'tab-btn-docs', 'viewTool', 'viewDocs', 'docsCount', 'docList', 'docsEmpty',
     'docsSearch', 'btnDocsRefresh', 'tabsInfo',
@@ -1552,15 +1567,14 @@ function wireEvents() {
 
   UI.btnFlash.addEventListener('click', startFlash);
 
-  UI.chkHexLog.addEventListener('change', () => {
-    state.hexLog = UI.chkHexLog.checked;
-    log(state.hexLog ? 'Показ кадров в HEX включён' : 'Показ кадров в HEX выключен', 'info');
-  });
-  UI.btnClearLog.addEventListener('click', () => {
-    UI.log.innerHTML = '';
-    state.logText = [];
-  });
+  UI.chkHexLog.addEventListener('change', () => setHexLog(UI.chkHexLog.checked));
+  if (UI.chkHexLogSpecial) {
+    UI.chkHexLogSpecial.addEventListener('change', () => setHexLog(UI.chkHexLogSpecial.checked));
+  }
+  UI.btnClearLog.addEventListener('click', clearLog);
+  if (UI.btnClearLogSpecial) UI.btnClearLogSpecial.addEventListener('click', clearLog);
   UI.btnSaveLog.addEventListener('click', saveLog);
+  if (UI.btnSaveLogSpecial) UI.btnSaveLogSpecial.addEventListener('click', saveLog);
   UI.btnUidLog.addEventListener('click', saveUidJournal);
 
   UI.btnSpecial.addEventListener('click', openSpecial);
@@ -1605,11 +1619,9 @@ function wireEvents() {
 
   setInterval(() => {
     const link = state.link;
-    if (!link) {
-      UI.counters.textContent = 'RX 0 · TX 0';
-      return;
-    }
-    UI.counters.textContent = `RX ${link.rxBytes} · TX ${link.txBytes}`;
+    const text = link ? `RX ${link.rxBytes} · TX ${link.txBytes}` : 'RX 0 · TX 0';
+    UI.counters.textContent = text;
+    if (UI.countersSpecial) UI.countersSpecial.textContent = text;
   }, 300);
 }
 

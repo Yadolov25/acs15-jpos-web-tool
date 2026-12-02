@@ -950,8 +950,13 @@ code {
   gap: 18px;
 }
 
-.special-grid .hex-card {
+.special-grid .hex-card,
+.special-grid .special-log-card {
   grid-column: span 2;
+}
+
+.special-log-card .log {
+  height: 240px;
 }
 
 @media (max-width: 980px) {
@@ -959,7 +964,8 @@ code {
     grid-template-columns: 1fr;
   }
 
-  .special-grid .hex-card {
+  .special-grid .hex-card,
+  .special-grid .special-log-card {
     grid-column: span 1;
   }
 }
