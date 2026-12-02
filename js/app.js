@@ -405,6 +405,7 @@ async function disconnect() {
     log(`Ошибка при закрытии порта: ${err.message}`, 'warn');
   }
   setConnState('', 'Не подключено');
+  if (UI.valVidX5Ascii) UI.valVidX5Ascii.textContent = '—';
   setProgress(0, '0 %');
   log('Порт закрыт', 'info');
   if (state.demo) {
@@ -683,6 +684,18 @@ function extractPid(text) {
   return match ? match[1].trim() : null;
 }
 
+/** Печатные символы из ответа (непечатные заменяются точкой). */
+function asciiFromBytes(bytes) {
+  if (!bytes || !bytes.length) return '';
+  let out = '';
+  for (const byte of bytes) {
+    if (byte === 0x0d || byte === 0x0a) out += ' ';
+    else if (byte >= 0x20 && byte < 0x7f) out += String.fromCharCode(byte);
+    else out += '.';
+  }
+  return out.trim();
+}
+
 function logHex(label, bytes) {
   const text = toHex(bytes);
   log(`${label === 'TX' ? 'HEX-запрос' : 'HEX-ответ'}: ${text || '(пусто)'}`, 'hex');
@@ -728,13 +741,17 @@ async function readVidX5(silent = false) {
     const bytes = await state.device.requestRaw(G_MODE_REQUEST, { timeoutMs: 1600, idleMs: 180 });
     logHex('RX', bytes);
     const hex = toHex(bytes) || null;
+    const ascii = asciiFromBytes(bytes);
     state.info.vidX5 = hex;
+    state.info.vidX5Ascii = ascii;
     UI.valVidX5.textContent = hex || 'нет ответа';
-    UI.valVidX5.title = hex || '';
-    if (!silent) log(`VID_X5: ${hex || 'нет ответа'}`, hex ? 'success' : 'warn');
+    UI.valVidX5.title = ascii || hex || '';
+    if (UI.valVidX5Ascii) UI.valVidX5Ascii.textContent = ascii ? `ASCII: ${ascii}` : '—';
+    if (!silent) log(`VID_X5: ${hex || 'нет ответа'}${ascii ? ` · ASCII «${ascii}»` : ''}`, hex ? 'success' : 'warn');
     return hex;
   } catch (err) {
     UI.valVidX5.textContent = 'нет ответа';
+    if (UI.valVidX5Ascii) UI.valVidX5Ascii.textContent = '—';
     if (!silent) log(`VID_X5 не прочитан: ${err.message}`, 'warn');
     return null;
   }
@@ -755,7 +772,8 @@ async function queryInfo(silent = false) {
     await readVidX5(silent);
     log(
       `Информация: прошивка ${state.info.version || '—'} · VID ${state.info.vid || '—'} · ` +
-        `PID ${state.info.pid || '—'} · UID ${state.info.uid || '—'} · VID_X5 ${state.info.vidX5 || '—'}`,
+        `PID ${state.info.pid || '—'} · UID ${state.info.uid || '—'} · VID_X5 ${state.info.vidX5 || '—'}` +
+        (state.info.vidX5Ascii ? ` (ASCII «${state.info.vidX5Ascii}»)` : ''),
       'info',
     );
   } finally {
@@ -1192,9 +1210,14 @@ async function runHexTest(entry) {
       const bytes = await state.device.requestRaw(entry.raw, { timeoutMs: 1600, idleMs: 200 });
       logHex('RX', bytes);
       const hex = toHex(bytes);
+      const rawAscii = asciiFromBytes(bytes);
+      if (rawAscii) log(` ASCII: «${rawAscii}»`, 'info');
       if (entry.id === 'gmode') {
+        const ascii = asciiFromBytes(bytes);
         state.info.vidX5 = hex || null;
+        state.info.vidX5Ascii = ascii;
         UI.valVidX5.textContent = hex || 'нет ответа';
+        if (UI.valVidX5Ascii) UI.valVidX5Ascii.textContent = ascii ? `ASCII: ${ascii}` : '—';
       }
       log(`${entry.name}: ${hex || 'нет ответа'}`, hex ? 'success' : 'warn');
       return;
@@ -1445,7 +1468,7 @@ function cacheElements() {
   const ids = [
     'connPill', 'connDot', 'connText', 'serialSupport', 'portSelect', 'baudSelect', 'btnRefreshPorts',
     'btnConnect', 'btnDisconnect', 'btnPickPort', 'btnDemo',
-    'btnGetInfo', 'valVersion', 'valVid', 'valPid', 'valUid', 'valVidX5', 'infoHint',
+    'btnGetInfo', 'valVersion', 'valVid', 'valPid', 'valUid', 'valVidX5', 'valVidX5Ascii', 'infoHint',
     'devTag', 'scaleDigits', 'valUnit', 'valSteady', 'valTare', 'valWeightRaw', 'btnReadWeight', 'chkPoll',
     'btnKeySet', 'btnKeyZero', 'btnKeyPeel',
     'btnGetTare', 'btnGross', 'btnNet', 'methodResponses',
