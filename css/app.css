@@ -728,6 +728,58 @@ code {
   margin-top: 14px;
 }
 
+/* ---------------------------------------------------------------- scanner */
+
+.scanner-card {
+  grid-column: span 12;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.scanner-card-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--blue-soft);
+  border: 1px solid #d6defa;
+  flex: 0 0 auto;
+}
+
+.scanner-card-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.scanner-card-text h3 {
+  margin: 0 0 2px;
+  font-size: 16px;
+}
+
+.scanner-card-text p {
+  margin: 0;
+}
+
+.scanner-btn {
+  flex: 0 0 auto;
+}
+
+.scanner-btn .btn-icon {
+  filter: brightness(0) invert(1);
+}
+
+@media (max-width: 760px) {
+  .scanner-card {
+    flex-wrap: wrap;
+  }
+
+  .scanner-btn {
+    width: 100%;
+  }
+}
+
 /* --------------------------------------------------------------- methods */
 
 .responses {

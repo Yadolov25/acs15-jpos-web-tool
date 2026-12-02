@@ -1,0 +1,381 @@
+/* ==========================================================================
+   ACS-15 — страница проверки сканера (Mindeo MD8600, HID-JPOS)
+   ========================================================================== */
+
+.scanner-illu {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  margin-bottom: 14px;
+}
+
+.scanner-illu img {
+  width: 64px;
+  height: 64px;
+  color: var(--blue-2);
+  flex: 0 0 auto;
+}
+
+.scanner-illu-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.scanner-illu-text b {
+  font-size: 15px;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.step:hover:not(:disabled) {
+  border-color: var(--lavender);
+  background: var(--lavender-soft);
+}
+
+.step:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.step.done {
+  border-color: #bfe6d2;
+  background: var(--ok-soft);
+  color: #1f6b48;
+}
+
+.step-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--blue-soft);
+  color: var(--blue-2);
+  font-size: 11.5px;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.step.done .step-num {
+  background: var(--ok);
+  color: #ffffff;
+}
+
+.close-row {
+  margin-bottom: 10px;
+}
+
+.dev-info {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 0;
+}
+
+.dev-info > div {
+  background: var(--panel-2);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  padding: 8px 10px;
+  min-width: 0;
+}
+
+.dev-info dt {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.dev-info dd {
+  margin: 3px 0 0;
+  font-size: 13px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+/* -------------------------------------------------------------- проверка */
+
+.scan-screen {
+  border-radius: 16px;
+  background: linear-gradient(180deg, #2f3543, #232833);
+  padding: 18px 18px 14px;
+  color: #e9eefc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.scan-code {
+  font-family: var(--mono);
+  font-size: clamp(20px, 3.2vw, 30px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  word-break: break-all;
+  min-height: 42px;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.scan-code.empty {
+  color: #7b849c;
+  font-weight: 500;
+}
+
+.scan-code.error {
+  color: #ff9b9b;
+}
+
+.scan-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.scan-meta .badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(122, 162, 255, 0.18);
+  border: 1px solid rgba(122, 162, 255, 0.35);
+  color: #bcd0ff;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.scan-meta .badge.ok {
+  background: rgba(110, 231, 168, 0.16);
+  border-color: rgba(110, 231, 168, 0.35);
+  color: #9df0c3;
+}
+
+.scan-meta .badge.bad {
+  background: rgba(255, 143, 143, 0.16);
+  border-color: rgba(255, 143, 143, 0.35);
+  color: #ffb3b3;
+}
+
+.scan-meta .muted {
+  color: #9aa5c0;
+}
+
+.scan-meta b {
+  color: #ffffff;
+}
+
+.raw-block {
+  margin-top: 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+
+.raw-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-2);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.raw-hex {
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  word-break: break-all;
+  color: var(--blue-2);
+  min-height: 38px;
+}
+
+.keyboard-panel {
+  margin-top: 14px;
+}
+
+.keyboard-panel input {
+  font-family: var(--mono);
+  letter-spacing: 0.06em;
+}
+
+/* ---------------------------------------------------------------- журнал */
+
+.scan-log {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.scan-log-row {
+  display: grid;
+  grid-template-columns: 86px 120px minmax(0, 1fr) 70px;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  font-size: 13px;
+}
+
+.scan-log-row .t {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.scan-log-row .type {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--blue-2);
+}
+
+.scan-log-row .code {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.scan-log-row .len {
+  font-size: 11.5px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.scan-log-row.bad {
+  border-color: #f2cccc;
+  background: #fdf1f1;
+}
+
+.scan-log-empty {
+  padding: 10px;
+  font-size: 13px;
+}
+
+/* -------------------------------------------------------------- свойства */
+
+.props {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 4px;
+}
+
+.props th,
+.props td {
+  text-align: left;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line-2);
+  font-size: 13px;
+  vertical-align: top;
+}
+
+.props th {
+  width: 42%;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.props td {
+  overflow-wrap: anywhere;
+}
+
+.props tr:last-child th,
+.props tr:last-child td {
+  border-bottom: 0;
+}
+
+.props.compact th,
+.props.compact td {
+  padding: 6px 8px;
+  font-size: 12.5px;
+}
+
+.props td.ok {
+  color: var(--ok);
+  font-weight: 650;
+}
+
+.props td.bad {
+  color: var(--danger);
+  font-weight: 650;
+}
+
+/* ---------------------------------------------------------------- mobile */
+
+@media (max-width: 860px) {
+  .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .dev-info {
+    grid-template-columns: 1fr;
+  }
+
+  .scan-log-row {
+    grid-template-columns: 70px 100px minmax(0, 1fr);
+  }
+
+  .scan-log-row .len {
+    display: none;
+  }
+
+  .scan-log-row .code {
+    grid-column: span 3;
+    padding-left: 0;
+  }
+}
+
+
+/* ------------------------------------------------------------------- сетка */
+
+.layout .test-card,
+.layout .props-card,
+.layout .driver-card {
+  grid-column: span 6;
+}
+
+@media (max-width: 1080px) {
+  .layout .connect-card,
+  .layout .test-card,
+  .layout .props-card,
+  .layout .driver-card {
+    grid-column: span 12;
+  }
+}

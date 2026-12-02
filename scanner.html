@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка сканера · DKP ACS-15</title>
+<meta name="acs15-server" content="static">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/scanner.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b5bdb'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='13' fill='%23ffffff' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">ACS<span>15</span></div>
+    <div class="brand-text">
+      <h1>Проверка сканера</h1>
+      <p>Mindeo MD8600 · HID-JPOS · проверка чтения штрих-кодов</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <a class="btn ghost small" href="settings.html">← Настройка весов</a>
+    <div class="pill" id="connPill"><span class="dot" id="connDot"></span><span id="connText">Не подключено</span></div>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ============================= подключение ============================= -->
+  <section class="card connect-card">
+    <div class="card-head">
+      <h2>Подключение сканера</h2>
+      <span class="tag" id="modeTag">режим не выбран</span>
+    </div>
+
+    <div class="scanner-illu">
+      <img src="img/scanner-mindeo.svg" alt="Стационарный сканер Mindeo 8600" width="120" height="120">
+      <div class="scanner-illu-text">
+        <b>Mindeo MD8600</b>
+        <span class="muted small">Стационарный 2D-сканер, USB, режим HID-JPOS</span>
+      </div>
+    </div>
+
+    <div class="steps">
+      <button class="step" id="btnOpen" type="button"><span class="step-num">1</span> Открыть</button>
+      <button class="step" id="btnClaim" type="button" disabled><span class="step-num">2</span> Захватить</button>
+      <button class="step" id="btnEnable" type="button" disabled><span class="step-num">3</span> Включить</button>
+    </div>
+
+    <div class="row wrap gap close-row">
+      <button class="btn ghost small" id="btnDisable" disabled>Отключить приём</button>
+      <button class="btn ghost small" id="btnRelease" disabled>Освободить</button>
+      <button class="btn ghost small" id="btnClose" disabled>Закрыть</button>
+    </div>
+
+    <div class="row wrap gap">
+      <button class="btn primary" id="btnPickHid" type="button">Выбрать HID-устройство</button>
+      <button class="btn" id="btnKeyboard" type="button">Режим клавиатуры</button>
+    </div>
+
+    <dl class="dev-info">
+      <div><dt>Устройство</dt><dd id="devProduct">—</dd></div>
+      <div><dt>VID / PID</dt><dd id="devVidPid" class="mono">—</dd></div>
+      <div><dt>Производитель</dt><dd id="devVendor">—</dd></div>
+    </dl>
+
+    <p class="callout warn">
+      <b>Только Google Chrome.</b> WebHID и Web Serial работают на <code>http://localhost</code> и
+      <code>https://</code>. Если сканер настроен как HID-клавиатура, используйте «Режим клавиатуры».
+      OPOS-драйвер из пакета Mindeo работает только в Windows-программах — ниже разобрано, что он делает.
+    </p>
+  </section>
+
+  <!-- ============================== проверка =============================== -->
+  <section class="card test-card">
+    <div class="card-head">
+      <h2>Проверка чтения</h2>
+      <label class="switch compact"><input type="checkbox" id="chkDecode" checked><span>Декодировать данные</span></label>
+    </div>
+
+    <div class="scan-screen" id="scanScreen">
+      <div class="scan-code" id="scanCode">—</div>
+      <div class="scan-meta">
+        <span class="badge" id="scanType">тип не определён</span>
+        <span class="muted small">Длина: <b id="scanLength">0</b></span>
+        <span class="muted small">Сканов: <b id="scanCount">0</b></span>
+        <span class="muted small" id="scanTime"></span>
+      </div>
+    </div>
+
+    <div class="raw-block">
+      <div class="raw-head">
+        <span>Сырые данные (HEX)</span>
+        <button class="btn ghost small" id="btnCopyRaw" type="button">Копировать</button>
+      </div>
+      <div class="raw-hex mono" id="scanRaw">—</div>
+    </div>
+
+    <div class="keyboard-panel" id="keyboardPanel" hidden>
+      <label class="field">
+        <span>Поле ввода (нажмите и сканируйте)</span>
+        <input id="scanInput" type="text" autocomplete="off" placeholder="поставьте курсор сюда и сканируйте штрих-код">
+      </label>
+      <p class="muted small">Сканер в режиме эмуляции клавиатуры печатает код в это поле; страница ловит символы, замеряет скорость и определяет штрих-код по суффиксу (Enter/Tab) или по паузе.</p>
+    </div>
+
+    <p class="callout" id="scanHint">Выберите HID-устройство или режим клавиатуры, затем просканируйте штрих-код.</p>
+  </section>
+
+  <!-- =============================== журнал ================================ -->
+  <section class="card log-card">
+    <div class="card-head">
+      <h2>Журнал сканирований</h2>
+      <div class="log-tools">
+        <span class="counters" id="logCount">0 записей</span>
+        <button class="btn ghost small" id="btnClearLog">Очистить</button>
+        <button class="btn ghost small" id="btnSaveLog">Сохранить</button>
+      </div>
+    </div>
+    <div class="scan-log" id="scanLog" aria-live="polite">
+      <div class="scan-log-empty muted">Здесь появятся считанные штрих-коды.</div>
+    </div>
+  </section>
+
+  <!-- ========================= свойства OPOS =============================== -->
+  <section class="card props-card">
+    <div class="card-head">
+      <h2>Свойства и методы OPOS</h2>
+      <span class="tag">как в тестовой утилите</span>
+    </div>
+
+    <table class="props">
+      <tbody>
+        <tr><th>DeviceName</th><td class="mono">MDOPOS_SCANNER</td></tr>
+        <tr><th>DeviceDescription</th><td class="mono" id="propDeviceDescription">Mindeo Scanner</td></tr>
+        <tr><th>Claimed</th><td id="propClaimed">Нет</td></tr>
+        <tr><th>DeviceEnabled</th><td id="propEnabled">Нет</td></tr>
+        <tr><th>DataEventEnabled</th><td id="propDataEvent">Нет</td></tr>
+        <tr><th>DecodeData</th><td id="propDecode">Да</td></tr>
+        <tr><th>ScanData</th><td class="mono" id="propScanData">—</td></tr>
+        <tr><th>ScanDataLabel</th><td class="mono" id="propScanLabel">—</td></tr>
+        <tr><th>ScanDataType</th><td id="propScanType">—</td></tr>
+        <tr><th>GoodScanCount</th><td id="propCount">0</td></tr>
+        <tr><th>CheckHealthText</th><td id="propHealth">не проверялось</td></tr>
+      </tbody>
+    </table>
+
+    <div class="row wrap gap">
+      <button class="btn small" id="btnCheckHealth">CheckHealth</button>
+      <button class="btn small" id="btnClearInput">ClearInput</button>
+    </div>
+  </section>
+
+  <!-- ============================ драйвер OPOS ============================= -->
+  <section class="card driver-card">
+    <div class="card-head">
+      <h2>Драйвер OPOS Mindeo</h2>
+      <span class="tag">разобран пакет</span>
+    </div>
+
+    <p class="muted small">
+      Пакет <b>Mindeo OPOS Scanner Control</b> — это OPOS-драйвер для Windows. Внутри:
+      Service Object <code>MDScanOpos.dll</code>, ActiveX-контрол <code>OPOSScanner.ocx</code>,
+      утилита настройки и тестовая утилита. Регистрируется как
+      <code>MDScanOpos.SCANNERSO.1</code> в ветке
+      <code>HKLM\SOFTWARE\OLEForRetail\ServiceOPOS\Scanner\OPOS_SCANNER</code>
+      (Type=HID, VID=0x27DD).
+    </p>
+
+    <table class="props compact">
+      <tbody>
+        <tr><th>Пакет</th><td class="mono">V1.11.6.0</td></tr>
+        <tr><th>MDScanOpos.dll</th><td class="mono">V1.11.6.0</td></tr>
+        <tr><th>OPOSScanner.ocx</th><td class="mono">V1.13.1.0</td></tr>
+        <tr><th>MDScannerOPOSTest.exe</th><td class="mono">V1.11.6.0</td></tr>
+        <tr><th>Порядок проверки</th><td>Open → Claim → Device Enable → сканирование</td></tr>
+      </tbody>
+    </table>
+
+    <p class="muted small">
+      В тестовой утилите окна показывают: <b>Scan Raw Data</b> (сырые данные),
+      <b>Decode Data Info</b> (декодированные), <b>Scan Barcode</b> (тип),
+      <b>Scan Data Count</b> (счётчик) и флажок <b>Decode Data</b>. Эта страница повторяет
+      ту же логику в браузере: HID-устройство читается напрямую (WebHID), а в режиме
+      эмуляции клавиатуры — перехватом ввода.
+    </p>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>ACS-15 · проверка сканера Mindeo MD8600 (HID-JPOS)</span>
+  <span class="muted">Данные устройства обрабатываются только локально в браузере.</span>
+</footer>
+
+<div class="toast" id="toast" hidden></div>
+
+<script type="module" src="js/scanner.js"></script>
+</body>
+</html>
