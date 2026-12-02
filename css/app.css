@@ -891,13 +891,13 @@ code {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 20px;
+  padding: 12px 17px;
   border: 0;
   border-radius: 999px;
   background: var(--blue);
   color: #ffffff;
   font: inherit;
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 20px 32px -14px rgba(59, 91, 219, 0.75);
