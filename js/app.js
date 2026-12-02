@@ -874,29 +874,97 @@ async function applyFirmwarePassword() {
 /* firmware file                                                              */
 /* -------------------------------------------------------------------------- */
 
+async function applyFirmware(name, buffer) {
+  const sha = await sha256Hex(buffer);
+  state.file = {
+    name,
+    size: buffer.length,
+    mtimeMs: Date.now(),
+    data: buffer,
+    sha,
+  };
+  UI.fileInfo.hidden = false;
+  UI.fileInfo.innerHTML = `<div>${escapeHtml(name)}</div><div class="sha">${formatFileSize(buffer.length)} · SHA-256 ${sha.slice(0, 16)}…</div>`;
+  UI.dropZone.classList.add('has-file');
+  log(`Файл прошивки: ${name} · ${formatFileSize(buffer.length)} · SHA-256 ${sha}`, 'info');
+  if (!/\.bin$/i.test(name)) log('Расширение файла не .bin — убедитесь, что это образ прошивки', 'warn');
+  if (buffer.length > 1024 * 1024) log('Файл больше 1 МБ — проверьте, что выбран правильный образ', 'warn');
+  refreshButtons();
+}
+
+/** RAR-архив: спрашиваем пароль и распаковываем прошивку в браузере. */
+async function pickRarFile(file) {
+  const password = await showModal({
+    title: 'Архив прошивки (RAR)',
+    html: `Файл <b>${escapeHtml(file.name)}</b> — архив. Введите пароль для распаковки:`,
+    input: { type: 'text', value: '3651340', maxLength: 32 },
+    okText: 'Распаковать',
+  });
+  if (password == null) return;
+
+  try {
+    log(`Архив RAR: ${file.name} · распаковка…`, 'info');
+    const { extractFirmwareFromRar } = await import('./unrar-rar.js');
+    const { name, bytes } = await extractFirmwareFromRar(file, String(password).trim());
+    log(`Из архива извлечён ${name} · ${formatFileSize(bytes.length)}`, 'success');
+    await applyFirmware(name, bytes);
+    toast('Прошивка распакована', 'success');
+  } catch (err) {
+    log(`Не удалось распаковать архив: ${err.message}`, 'error');
+    toast('Не удалось распаковать архив. Проверьте пароль.', 'error');
+  }
+}
+
 async function pickFile(file) {
   if (!file || state.flashing) return;
   try {
+    if (/\.rar$/i.test(file.name)) {
+      await pickRarFile(file);
+      return;
+    }
     const buffer = new Uint8Array(await file.arrayBuffer());
     if (!buffer.length) throw new Error('файл пуст');
-    const sha = await sha256Hex(buffer);
-    state.file = {
-      name: file.name,
-      size: buffer.length,
-      mtimeMs: file.lastModified || Date.now(),
-      data: buffer,
-      sha,
-    };
-    UI.fileInfo.hidden = false;
-    UI.fileInfo.innerHTML = `<div>${escapeHtml(file.name)}</div><div class="sha">${formatFileSize(buffer.length)} · SHA-256 ${sha.slice(0, 16)}…</div>`;
-    UI.dropZone.classList.add('has-file');
-    log(`Выбран файл прошивки: ${file.name} · ${formatFileSize(buffer.length)} · SHA-256 ${sha}`, 'info');
-    if (!/\.bin$/i.test(file.name)) log('Расширение файла не .bin — убедитесь, что это образ прошивки', 'warn');
-    if (buffer.length > 1024 * 1024) log('Файл больше 1 МБ — проверьте, что выбран правильный образ', 'warn');
-    refreshButtons();
+    await applyFirmware(file.name, buffer);
   } catch (err) {
     log(`Не удалось прочитать файл: ${err.message}`, 'error');
     toast('Не удалось прочитать файл', 'error');
+  }
+}
+
+/** Список прошивок из папки FW на Google Drive. */
+async function loadFwList() {
+  if (!UI.fwList) return;
+  try {
+    const response = await fetch(`DOC/fw-files.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    const files = Array.isArray(data.files) ? data.files : [];
+    if (data.folder && data.folder.url && UI.fwFolderLink) UI.fwFolderLink.href = data.folder.url;
+
+    UI.fwList.innerHTML = '';
+    if (!files.length) {
+      UI.fwList.innerHTML = '<span class="muted small">В папке FW нет файлов.</span>';
+      return;
+    }
+
+    for (const item of files) {
+      const row = document.createElement('div');
+      row.className = 'fw-item';
+      const name = document.createElement('span');
+      name.className = 'fw-name';
+      name.textContent = item.name;
+      const link = document.createElement('a');
+      link.className = 'btn ghost small';
+      link.href = item.url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'Скачать';
+      row.append(name, link);
+      UI.fwList.appendChild(row);
+    }
+    log(`Прошивки в папке FW: ${files.length} · ${files.map((item) => item.name).join(', ')}`, 'info');
+  } catch (err) {
+    UI.fwList.innerHTML = `<span class="muted small">Список прошивок недоступен: ${escapeHtml(err.message)}</span>`;
   }
 }
 
@@ -1475,6 +1543,7 @@ function cacheElements() {
     'selectCity', 'btnGravity', 'inputSetPwd', 'btnSetPwd',
     'inputPid', 'btnReadVid', 'btnReadPid', 'btnWritePid',
     'flashTag', 'dropZone', 'fileInput', 'fileInfo', 'inputFlashPwd', 'chkBootloader', 'btnFlash',
+    'fwList', 'fwFolderLink',
     'progressBar', 'progressText', 'flashHint',
     'counters', 'chkHexLog', 'btnUidLog', 'btnClearLog', 'btnSaveLog', 'log',
     'logSpecial', 'countersSpecial', 'chkHexLogSpecial', 'btnClearLogSpecial', 'btnSaveLogSpecial',
@@ -1653,6 +1722,7 @@ async function init() {
   buildDisplay();
   renderDisplay('0');
   buildHexList();
+  loadFwList();
 
   for (const rate of BAUD_RATES) {
     const option = document.createElement('option');

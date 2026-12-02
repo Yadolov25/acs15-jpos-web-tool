@@ -1498,3 +1498,59 @@ body.is-special .fab {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ------------------------------------------------ прошивки из папки FW (Drive) */
+
+.fw-source {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+
+.fw-source-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.fw-source-head b {
+  font-size: 13.5px;
+}
+
+.fw-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fw-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: #ffffff;
+}
+
+.fw-item .fw-name {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.fw-item .btn {
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+.fw-source .muted {
+  margin: 8px 0 0;
+}
