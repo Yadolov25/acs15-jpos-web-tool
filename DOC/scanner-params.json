@@ -171,7 +171,7 @@
     "name": "Double confirm",
     "section": "3-6 Scan mode & some global settings",
     "values": {
-      "00": "-09 ( : no )"
+      "00": "00-09 ( : no )"
     },
     "default": "00"
   },
@@ -195,7 +195,7 @@
     "name": "Output code data “1 2 3 4 Steps: scan the following data in",
     "section": "3-6 Scan mode & some global settings",
     "values": {
-      "00": "-66"
+      "00": "00-66"
     },
     "default": "00"
   },
@@ -376,7 +376,7 @@
     "name": "Insert group selection",
     "section": "3-11 UPC-A",
     "values": {
-      "00": "-66"
+      "00": "00-66"
     },
     "default": "00"
   },
@@ -439,7 +439,7 @@
     "name": "Insert group selection",
     "section": "3-12 UPC-E",
     "values": {
-      "00": "-66"
+      "00": "00-66"
     },
     "default": "00"
   },
@@ -629,7 +629,7 @@
     "name": "Insert group selection",
     "section": "3-15 EAN-8",
     "values": {
-      "00": "-66"
+      "00": "00-66"
     },
     "default": "00"
   },
@@ -685,7 +685,7 @@
     "name": "Max. code length",
     "section": "3-16 Code 39 (Code 32, Trioptic Code 39)",
     "values": {
-      "00": "-99"
+      "00": "00-99"
     },
     "default": "00"
   },
@@ -706,7 +706,7 @@
     "name": "Insert group selection",
     "section": "3-16 Code 39 (Code 32, Trioptic Code 39)",
     "values": {
-      "00": "-66"
+      "00": "00-66"
     },
     "default": "00"
   },
@@ -796,7 +796,7 @@
     "name": "Max. code length",
     "section": "3-17 Interleaved 2 of 5",
     "values": {
-      "00": "-99"
+      "00": "00-99"
     },
     "default": "00"
   },
@@ -817,7 +817,7 @@
     "name": "Insert group selection",
     "section": "3-17 Interleaved 2 of 5",
     "values": {
-      "00": "-66"
+      "00": "00-66"
     },
     "default": "00"
   },
@@ -834,7 +834,7 @@
     "name": "Max. code length",
     "section": "3-18 Industrial 2 of 5 (Discrete 2 of 5)",
     "values": {
-      "00": "-99"
+      "00": "00-99"
     },
     "default": "00"
   },
@@ -842,7 +842,7 @@
     "name": "Min. code length",
     "section": "3-18 Industrial 2 of 5 (Discrete 2 of 5)",
     "values": {
-      "00": "-99"
+      "00": "00-99"
     },
     "default": "00"
   },
@@ -855,7 +855,7 @@
     "name": "Insert group selection",
     "section": "3-18 Industrial 2 of 5 (Discrete 2 of 5)",
     "values": {
-      "00": "-66"
+      "00": "00-66"
     },
     "default": "00"
   },
@@ -890,7 +890,7 @@
     "name": "Max. code length",
     "section": "3-19 Matrix 2 of 5",
     "values": {
-      "00": "-99"
+      "00": "00-99"
     },
     "default": "00"
   },
@@ -911,7 +911,7 @@
     "name": "Insert group selection",
     "section": "3-19 Matrix 2 of 5",
     "values": {
-      "00": "-66"
+      "00": "00-66"
     },
     "default": "00"
   },
@@ -946,7 +946,7 @@
     "name": "Max. code length",
     "section": "3-20 Codabar",
     "values": {
-      "00": "-99"
+      "00": "00-99"
     },
     "default": "00"
   },
@@ -954,7 +954,7 @@
     "name": "Min. code length",
     "section": "3-20 Codabar",
     "values": {
-      "00": "-99"
+      "00": "00-99"
     },
     "default": "00"
   },
@@ -967,7 +967,7 @@
     "name": "Insert group selection",
     "section": "3-20 Codabar",
     "values": {
-      "00": "-66"
+      "00": "00-66"
     },
     "default": "00"
   },
@@ -1031,7 +1031,7 @@
     "name": "Max. code length",
     "section": "3-21 Code 128",
     "values": {
-      "00": "-99"
+      "00": "00-99"
     },
     "default": "00"
   },
@@ -1052,7 +1052,7 @@
     "name": "Insert group selection",
     "section": "3-21 Code 128",
     "values": {
-      "00": "-66"
+      "00": "00-66"
     },
     "default": "00"
   },
@@ -1099,7 +1099,7 @@
     "name": "Max. code length",
     "section": "3-25 Code 11",
     "values": {
-      "00": "-99"
+      "00": "00-99"
     },
     "default": "00"
   },
@@ -1107,7 +1107,7 @@
     "name": "Min. code length",
     "section": "3-25 Code 11",
     "values": {
-      "00": "-99"
+      "00": "00-99"
     },
     "default": "00"
   },
@@ -1120,7 +1120,7 @@
     "name": "Insert group selection",
     "section": "3-25 Code 11",
     "values": {
-      "00": "-66"
+      "00": "00-66"
     },
     "default": "00"
   },
@@ -1157,7 +1157,7 @@
     "name": "Max. code length",
     "section": "3-26 MSI/Plessey",
     "values": {
-      "00": "-99"
+      "00": "00-99"
     },
     "default": "00"
   },
@@ -1165,7 +1165,7 @@
     "name": "Min. code length",
     "section": "3-26 MSI/Plessey",
     "values": {
-      "00": "-99"
+      "00": "00-99"
     },
     "default": "00"
   },
@@ -1178,7 +1178,7 @@
     "name": "Insert group selection",
     "section": "3-26 MSI/Plessey",
     "values": {
-      "00": "-66"
+      "00": "00-66"
     },
     "default": "00"
   },
@@ -1213,7 +1213,7 @@
     "name": "Max. code length",
     "section": "3-27 UK/Plessey",
     "values": {
-      "00": "-99"
+      "00": "00-99"
     },
     "default": "00"
   },
@@ -1234,7 +1234,7 @@
     "name": "Insert group selection",
     "section": "3-27 UK/Plessey",
     "values": {
-      "00": "-66"
+      "00": "00-66"
     },
     "default": "00"
   },
@@ -1256,7 +1256,7 @@
     "name": "Insert group selection",
     "section": "3-31 GS1 DataBar Limited",
     "values": {
-      "00": "-66"
+      "00": "00-66"
     },
     "default": "00"
   },
@@ -1283,7 +1283,7 @@
     "name": "Max. code length",
     "section": "3-32 GS1 DataBar Expanded",
     "values": {
-      "00": "-99"
+      "00": "00-99"
     },
     "default": "00"
   },
@@ -1304,7 +1304,7 @@
     "name": "Insert group selection",
     "section": "3-32 GS1 DataBar Expanded",
     "values": {
-      "00": "-66"
+      "00": "00-66"
     },
     "default": "00"
   },

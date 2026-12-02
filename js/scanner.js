@@ -201,6 +201,8 @@ function cacheElements() {
     'barcodeAll', 'barcodeGrid',
     'mscanStats', 'mscanSearch', 'chkOnlyDiff', 'mscanBody', 'barcodeBox', 'barcodeSvg',
     'barcodeCaption', 'mscanLog', 'mscanLogCount', 'btnMscanClearLog', 'btnMscanSaveLog',
+    'catalogList', 'catalogSearch', 'catalogStats', 'btnCatalogExpand', 'btnCatalogCollapse',
+    'cmdOverlay', 'cmdBarcode', 'cmdTitle', 'cmdSubtitle', 'cmdCaption', 'cmdClose',
   ];
   for (const id of ids) UI[id] = $(id);
 }
@@ -625,9 +627,9 @@ function code128Elements(text) {
   return elements;
 }
 
-function renderBarcode(container, text, maxWidth = 760) {
+function renderBarcode(container, text, maxWidth = 760, moduleSize = 2) {
   const elements = code128Elements(text);
-  const module = 2;
+  const module = moduleSize;
   const quiet = 12;
   const total = elements.reduce((sum, el) => sum + el.width, 0) + quiet * 2;
   const width = total * module;
@@ -930,6 +932,185 @@ function resetToDef() {
   toast('Значения usr сброшены к def', 'info');
 }
 
+﻿/* --------------------------------------------- каталог команд руководства */
+
+const CATALOG = { data: null };
+
+async function loadCatalog() {
+  try {
+    const response = await fetch(`DOC/scanner-catalog.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!response.ok) return;
+    CATALOG.data = await response.json();
+    renderCatalog();
+    mlog(` каталог руководства: ${CATALOG.data.sections.length} разделов, ` +
+      `${CATALOG.data.sections.reduce((sum, section) => sum + section.params.length, 0)} команд`);
+  } catch {
+    /* без каталога страница работает */
+  }
+}
+
+function renderCatalog() {
+  if (!CATALOG.data || !UI.catalogList) return;
+  const query = (UI.catalogSearch.value || '').trim().toLowerCase();
+  UI.catalogList.innerHTML = '';
+  let shown = 0;
+
+  for (const section of CATALOG.data.sections) {
+    const params = section.params.filter((id) => paramInfo(id));
+    const titleHit = !!query && section.title.toLowerCase().includes(query);
+    const matched = params.filter((id) => {
+      if (!query) return true;
+      if (titleHit) return true;
+      const info = paramInfo(id);
+      return id.includes(query) || (info.name || '').toLowerCase().includes(query);
+    });
+    if (query && !matched.length) continue;
+    shown += matched.length;
+
+    const details = document.createElement('details');
+    details.className = 'cat-section';
+    if (query) details.open = true;
+
+    const summary = document.createElement('summary');
+    const number = document.createElement('span');
+    number.className = 'cat-num';
+    number.textContent = section.num;
+    const title = document.createElement('span');
+    title.textContent = section.title;
+    const count = document.createElement('span');
+    count.className = 'cat-count';
+    count.textContent = `${matched.length} команд`;
+    summary.append(number, title, count);
+
+    const body = document.createElement('div');
+    body.className = 'cat-body';
+
+    if (section.desc) {
+      const desc = document.createElement('p');
+      desc.className = 'cat-desc';
+      desc.textContent = section.desc;
+      body.appendChild(desc);
+    }
+
+    for (const id of matched) body.appendChild(catalogParam(id));
+    details.append(summary, body);
+    UI.catalogList.appendChild(details);
+  }
+
+  if (!shown) {
+    const empty = document.createElement('p');
+    empty.className = 'muted small';
+    empty.textContent = 'Ничего не найдено по запросу.';
+    UI.catalogList.appendChild(empty);
+  }
+  UI.catalogStats.textContent = `${shown} команд · ${CATALOG.data.sections.length} разделов`;
+}
+
+function catalogParam(paramId) {
+  const info = paramInfo(paramId);
+  const wrap = document.createElement('div');
+  wrap.className = 'cat-param';
+
+  const head = document.createElement('div');
+  head.className = 'cat-param-head';
+  const name = document.createElement('span');
+  name.className = 'cat-param-name';
+  name.textContent = info.name;
+  const idBadge = document.createElement('span');
+  idBadge.className = 'cat-param-id';
+  idBadge.textContent = paramId;
+  head.append(name, idBadge);
+
+  if (info.default) {
+    const def = document.createElement('span');
+    def.className = 'cat-param-def';
+    const defLabel = info.values && info.values[info.default];
+    def.textContent = `по умолчанию ${info.default}${defLabel ? ` — ${defLabel}` : ''}`;
+    head.appendChild(def);
+  }
+  wrap.appendChild(head);
+
+  const values = Object.entries(info.values || {});
+  const options = document.createElement('div');
+  options.className = 'cat-options';
+
+  for (const [code, label] of values) {
+    const chip = document.createElement('span');
+    chip.className = 'cmd-option';
+
+    const codeEl = document.createElement('span');
+    codeEl.className = 'cmd-code';
+    codeEl.textContent = code;
+
+    const labelEl = document.createElement('span');
+    labelEl.className = 'cmd-label';
+    labelEl.textContent = label || '—';
+    if (info.default === code) {
+      const star = document.createElement('span');
+      star.className = 'cmd-default';
+      star.textContent = '*';
+      labelEl.appendChild(star);
+    }
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn primary';
+    button.textContent = 'В сканер';
+    button.addEventListener('click', () => sendCatalogCommand(paramId, `D${code}`, label));
+
+    chip.append(codeEl, labelEl, button);
+    options.appendChild(chip);
+  }
+
+  if (!values.length) {
+    const custom = document.createElement('div');
+    custom.className = 'cmd-custom';
+    const input = document.createElement('input');
+    input.value = info.default ? `D${info.default}` : 'D00';
+    input.maxLength = 8;
+    input.setAttribute('aria-label', `значение ${paramId}`);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn primary';
+    button.textContent = 'В сканер';
+    button.addEventListener('click', () => sendCatalogCustom(paramId, input));
+    custom.append(input, button);
+    options.appendChild(custom);
+  }
+
+  wrap.appendChild(options);
+  return wrap;
+}
+
+function sendCatalogCommand(paramId, value, label) {
+  const payload = `%${paramId}${value}%`;
+  const info = paramInfo(paramId);
+  const { type, code } = splitValue(value);
+  const text = `${payload} · ${paramId} «${info ? info.name : ''}» · ${type === 'H' ? 'hex' : 'dec'} ${code}` +
+    (label ? ` — ${label}` : '');
+
+  renderBarcode(UI.cmdBarcode, payload, 820, 3);
+  UI.cmdTitle.textContent = `${paramId} · ${info ? info.name : 'команда'}`;
+  UI.cmdSubtitle.textContent = info ? info.section : '';
+  UI.cmdCaption.textContent = payload + (label ? ` · ${label}` : '');
+  UI.cmdOverlay.hidden = false;
+
+  mlog(` команда: ${text}`);
+}
+
+function sendCatalogCustom(paramId, input) {
+  const value = input.value.trim();
+  if (!/^[DH][0-9A-F]{1,6}$/i.test(value)) {
+    toast('Значение в формате Dxx (десятичное) или Hxx (hex)', 'error');
+    return;
+  }
+  sendCatalogCommand(paramId, value.toUpperCase(), '');
+}
+
+function closeCommandOverlay() {
+  UI.cmdOverlay.hidden = true;
+}
+
 /* --------------------------------------------------------------- действия */
 
 function checkHealth() {
@@ -1010,6 +1191,21 @@ function wireEvents() {
   UI.btnMscanExport.addEventListener('click', exportConfig);
   UI.btnMscanReset.addEventListener('click', resetToDef);
   UI.btnMscanCodes.addEventListener('click', renderAllBarcodeCodes);
+
+  UI.catalogSearch.addEventListener('input', renderCatalog);
+  UI.btnCatalogExpand.addEventListener('click', () => {
+    for (const details of UI.catalogList.querySelectorAll('details')) details.open = true;
+  });
+  UI.btnCatalogCollapse.addEventListener('click', () => {
+    for (const details of UI.catalogList.querySelectorAll('details')) details.open = false;
+  });
+  UI.cmdClose.addEventListener('click', closeCommandOverlay);
+  UI.cmdOverlay.addEventListener('click', (event) => {
+    if (event.target === UI.cmdOverlay) closeCommandOverlay();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !UI.cmdOverlay.hidden) closeCommandOverlay();
+  });
   UI.mscanSearch.addEventListener('input', () => {
     mscan.search = UI.mscanSearch.value;
     renderMscan();
@@ -1040,6 +1236,7 @@ function init() {
   UI.propHealth.textContent = 'не проверялось';
 
   loadParamDictionary();
+  loadCatalog();
   mlog('Mindeo scanner utility (web) · журнал в формате mscan V3.09');
   mlog(' command: i - read info (при подключении устройства)');
   mlog(' Готово. Загрузите params.xml, полученный командой r.');
@@ -1051,6 +1248,6 @@ function init() {
 }
 
 // небольшой отладочный доступ: используется автотестами страницы
-window.__scanner = { decodeReport, guessSymbology, handleScan, state, UI, mscan, parseConfigXml, code128Elements, loadConfigFile, compareWithTemplate, showBarcode, exportConfig, resetToDef, mlog, PARAM_DICT, describeValue, renderAllBarcodeCodes };
+window.__scanner = { decodeReport, guessSymbology, handleScan, state, UI, mscan, parseConfigXml, code128Elements, loadConfigFile, compareWithTemplate, showBarcode, exportConfig, resetToDef, mlog, PARAM_DICT, describeValue, renderAllBarcodeCodes, CATALOG, sendCatalogCommand, renderCatalog };
 
 init();

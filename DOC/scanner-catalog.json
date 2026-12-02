@@ -1,0 +1,383 @@
+{
+  "source": "MP8600 Image Platform User Manual V1.1.6",
+  "sections": [
+    {
+      "num": "3-3",
+      "title": "Interface selection",
+      "desc": "This image platform supports interfaces such as RS-232 serial wedge, and USB interface. In most of the cases, simply selecting an appropriate cable provided by the manufacturer will work for a specific Interface selection: Auto detection- By setting this function, the image platform will…",
+      "params": [
+        "0101"
+      ]
+    },
+    {
+      "num": "3-4",
+      "title": "RS-232 interface",
+      "desc": "Flow control: None-The communication only uses TxD and RxD signals without any hardware or software handshaking protocol. RTS/CTS- If the image platform wants to send the barcode data to host computer, it will issue the RTS signal first, wait for the CTS signal from the host computer, and then…",
+      "params": [
+        "0301",
+        "0302",
+        "0304",
+        "0305",
+        "0306",
+        "0307",
+        "0308"
+      ]
+    },
+    {
+      "num": "3-5",
+      "title": "USB interface",
+      "desc": "USB device type: HID keyboard– By setting, the image platform is used as a USB HID keyboard emulation device. The keyboard layout setting follows the setting of keyboard layout in 3-5 USB interface.",
+      "params": [
+        "0901",
+        "0902",
+        "0413",
+        "0903",
+        "0904"
+      ]
+    },
+    {
+      "num": "3-6",
+      "title": "Scan mode & some global settings",
+      "desc": "Continue-The image platform always keeps scanning, and it does not matter when Stand-by duration has been detected. The imager stops scanning when no code is successful decoded after the Stand-by duration elapsed.",
+      "params": [
+        "0401",
+        "0402",
+        "0403",
+        "0404",
+        "0405",
+        "0406",
+        "0407",
+        "0408",
+        "0410",
+        "0411"
+      ]
+    },
+    {
+      "num": "3-7",
+      "title": "LED and Beeper Indication",
+      "desc": "Power on alert: After power-on the image platform will generate an alert signal to indicate a successful LED indication: After each successful reading, the LED above the image platform will light up to indicate a good barcode reading. Beeper indication: After each successful reading, the image…",
+      "params": [
+        "0501",
+        "0502",
+        "0503",
+        "0504",
+        "0505",
+        "0506"
+      ]
+    },
+    {
+      "num": "3-9",
+      "title": "Single type of barcode, Multi-symbols read",
+      "desc": "1D symbols read: A global setting of 1D symbols readability. 2D symbols read: A global setting of 2D symbols readability. Note: When QR Code is disabled, the Multiple-scan setting Single-scan setting Option barcode Option Alpha. entry 1D symbols read Follow respective 1D symbol setting All 1D…",
+      "params": [
+        "1005",
+        "1001",
+        "1003"
+      ]
+    },
+    {
+      "num": "3-10",
+      "title": "DPM, Structured append, and Mobile screen read",
+      "desc": "Marking) format. Some barcodes in DPM format are shown below.",
+      "params": [
+        "1002",
+        "1006",
+        "1007"
+      ]
+    },
+    {
+      "num": "3-11",
+      "title": "UPC-A",
+      "desc": "System character Data digits (10 digits) Check digit (1 digit) Check digit verification: The check digit is optional. Check digit trans.: By setting Enable, check digit will be transmitted.",
+      "params": [
+        "1101",
+        "1102",
+        "1103",
+        "1104",
+        "1105",
+        "1106",
+        "1107"
+      ]
+    },
+    {
+      "num": "3-12",
+      "title": "UPC-E",
+      "desc": "System character “0” Data digits (6 digits) Check digit (1 digit) Check digit verification: The check digit is optional and made as the sum of the numerical value of the data digits. Check digit trans.: By setting Enable, check digit will be transmitted.",
+      "params": [
+        "1201",
+        "1202",
+        "1203",
+        "1204",
+        "1205",
+        "1206",
+        "1207"
+      ]
+    },
+    {
+      "num": "3-13",
+      "title": "UPC-E1",
+      "desc": "System character “1” Data digits (6 digits) Check digit (1 digit) Check digit verification: The check digit is optional and made as the sum of the numerical value of the data digits. Check digit trans.: By setting Enable, check digit will be transmitted.",
+      "params": [
+        "3401",
+        "3402",
+        "3403",
+        "3404",
+        "3405",
+        "3406",
+        "3407"
+      ]
+    },
+    {
+      "num": "3-14",
+      "title": "EAN-13 (ISBN/ISSN)",
+      "desc": "Data digits (12 digits) Check digit (1 digit) Check digit verification: The check digit is optional and made as the sum of the numerical value of the data digits. Check digit transmission: By setting Enable, check digit will be transmitted.",
+      "params": [
+        "1301",
+        "1302",
+        "1303",
+        "1304",
+        "1305",
+        "1306",
+        "1307",
+        "1309"
+      ]
+    },
+    {
+      "num": "3-15",
+      "title": "EAN-8",
+      "desc": "Data digits (7 digits) Check digit (1 digit) Check digit verification: The check digit is optional and made as the sum of the numerical value of the data digits. Check digit trans.: By setting Enable, check digit will be transmitted.",
+      "params": [
+        "1401",
+        "1402",
+        "1403",
+        "1404",
+        "1405",
+        "1406",
+        "1407"
+      ]
+    },
+    {
+      "num": "3-16",
+      "title": "Code 39 (Code 32, Trioptic Code 39)",
+      "desc": "Start character(*) Data digits (variable) Check digit (1 digit, optional) End character(*) Check digit verification: The check digit is optional and made as the sum module 43 of the numerical value of the data digits. Check digit transmission: By setting Enable, check digit will be transmitted.",
+      "params": [
+        "1501",
+        "1502",
+        "1503",
+        "1504",
+        "1505",
+        "1506",
+        "1507",
+        "1508",
+        "1509",
+        "1510",
+        "1512",
+        "1513",
+        "1514"
+      ]
+    },
+    {
+      "num": "3-17",
+      "title": "Interleaved 2 of 5",
+      "desc": "Data digits (Variable) Check digit (1 digit, optional) Check digit verification: The check digit is made as the sum module 10 of the numerical values of all data digits. There are two optional check digit algorithms: the specified Uniform Symbol Specification (USS) and the Optical Product Code…",
+      "params": [
+        "1601",
+        "1602",
+        "1603",
+        "1604",
+        "1605",
+        "1606",
+        "1607"
+      ]
+    },
+    {
+      "num": "3-18",
+      "title": "Industrial 2 of 5 (Discrete 2 of 5)",
+      "desc": "Data digits (variable) Max./Min. code length: Refer to Max./Min. code length of 3-16 Code 39 (Code 32, Trioptic Code 39). Code ID setting: Refer to Code ID setting of 3-11 UPC-A.",
+      "params": [
+        "1701",
+        "1702",
+        "1703",
+        "1704",
+        "1705"
+      ]
+    },
+    {
+      "num": "3-19",
+      "title": "Matrix 2 of 5",
+      "desc": "Data digits (variable) Check digit (1 digit, optional) Check digit verification: The check digit is made as the sum module 10 of the numerical values of all data Check digit transmission: By setting Enable, check digit will be transmitted. Max./Min. code length: Refer to Max./Min. code length of…",
+      "params": [
+        "1801",
+        "1802",
+        "1803",
+        "1804",
+        "1805",
+        "1806",
+        "1807"
+      ]
+    },
+    {
+      "num": "3-20",
+      "title": "Codabar",
+      "desc": "Start Data digits (variable) Check digit (1 digit, optional) End Check digit verification: The check digit is made as the sum module 16 of the numerical values of all data Check digit transmission: By setting Enable, check digit will be transmitted. Max./Min. code length: Refer to Max./Min. code…",
+      "params": [
+        "1901",
+        "1902",
+        "1903",
+        "1904",
+        "1905",
+        "1906",
+        "1907",
+        "1908",
+        "1909",
+        "1910"
+      ]
+    },
+    {
+      "num": "3-21",
+      "title": "Code 128",
+      "desc": "Data digits (variable) Check digit (1 digit, optional) Check digit verification: The check digit is made as the sum module 103 of all data digits. Check digit transmission: By setting Enable, check digit will be transmitted.",
+      "params": [
+        "2001",
+        "2002",
+        "2003",
+        "2004",
+        "2005",
+        "2006",
+        "2007",
+        "2008"
+      ]
+    },
+    {
+      "num": "3-25",
+      "title": "Code 11",
+      "desc": "Data digits (variable) Check digit 1 (optional ) Check digit 2 (optional) Check digit verification: The check digit is presented as the sum module 11 of all data digits. Check digit transmission: By setting Enable, check digit 1 and check digit 2 will be transmitted upon your selected check…",
+      "params": [
+        "2201",
+        "2202",
+        "2203",
+        "2204",
+        "2205",
+        "2206",
+        "2207"
+      ]
+    },
+    {
+      "num": "3-26",
+      "title": "MSI/Plessey",
+      "desc": "Data digits (variable) Check digit 1 (optional) Check digit 2 (optional) Check digit verification: The MSI/Plessey has one or two optional check digits. There are three methods of verifying check digits, i.e.",
+      "params": [
+        "2301",
+        "2302",
+        "2303",
+        "2304",
+        "2305",
+        "2306",
+        "2307"
+      ]
+    },
+    {
+      "num": "3-27",
+      "title": "UK/Plessey",
+      "desc": "Data digits (variable) Check digits (2 digits, optional) Check digit verification: The UK/Plessey has one or two optional check digits. The check digit 1 and check digit 2 will be calculated as the sum module 10 or 11 of the data digits.",
+      "params": [
+        "2401",
+        "2402",
+        "2403",
+        "2404",
+        "2405",
+        "2406",
+        "2407"
+      ]
+    },
+    {
+      "num": "3-31",
+      "title": "GS1 DataBar Limited",
+      "desc": "Data digits (16 digits) Code ID setting: Refer to Code ID setting of 3-11 UPC-A. Insertion group selection: Refer to Insertion group selection of 3-11 UPC-A.",
+      "params": [
+        "2801",
+        "2802",
+        "2803",
+        "2804"
+      ]
+    },
+    {
+      "num": "3-32",
+      "title": "GS1 DataBar Expanded",
+      "desc": "Data characters (variable) Code ID setting: Refer to Code ID setting of 3-11 UPC-A. Insertion group selection: Refer to Insertion group selection of 3-11 UPC-A.",
+      "params": [
+        "2901",
+        "2902",
+        "2903",
+        "2904",
+        "2905",
+        "2906"
+      ]
+    },
+    {
+      "num": "3-33",
+      "title": "GS1 Composite",
+      "desc": "GS1 Composite symbol group consists of two components: a linear component, which encodes the item’s primary data; and an adjacent 2D composite component, which contains supplementary data. The linear component will be a traditional symbol of types: GS-128, EAN-8, EAN-13, UPC-A, UPC-E or The…",
+      "params": [
+        "3501"
+      ]
+    },
+    {
+      "num": "3-34",
+      "title": "PDF417",
+      "desc": "Data characters (variable) Multiple-scan setting Single-scan setting Option barcode Option Alpha. entry Enable 01* *",
+      "params": [
+        "3001"
+      ]
+    },
+    {
+      "num": "3-35",
+      "title": "MicroPDF417",
+      "desc": "Data characters (variable) Multiple-scan setting Single-scan setting Option barcode Option Alpha. entry Disable 00* *",
+      "params": [
+        "3101"
+      ]
+    },
+    {
+      "num": "3-36",
+      "title": "QR Code",
+      "desc": "Data characters (variable) Multiple-scan setting Single-scan setting Option barcode Option Alpha. entry Enable 01* * Website link QR code Disable 01* *",
+      "params": [
+        "4001"
+      ]
+    },
+    {
+      "num": "3-38",
+      "title": "Data Matrix",
+      "desc": "Data characters (variable) Multiple-scan setting Single-scan setting Option barcode Option Alpha. entry Enable 01* *",
+      "params": [
+        "4101"
+      ]
+    },
+    {
+      "num": "3-39",
+      "title": "Han Xin Code",
+      "desc": "Data characters (variable) Multiple-scan setting Single-scan setting Option barcode Option Alpha. entry Disable 00* *",
+      "params": [
+        "4201"
+      ]
+    },
+    {
+      "num": "3-40",
+      "title": "Aztec Code",
+      "desc": "Data characters (variable) Multiple-scan setting Single-scan setting Option barcode Option Alpha. entry Disable 00* *",
+      "params": [
+        "4301"
+      ]
+    },
+    {
+      "num": "3-43",
+      "title": "String transmission",
+      "desc": "Note: The information in this chapter is closely related to the chapter of String setting. Format of barcode data transmission: Prefix Code name Preamble Code ID Code length Code data Code ID Postamble Suffix Prefix transmission: By setting Enable, prefix will be appended before the data…",
+      "params": [
+        "8211",
+        "8212"
+      ]
+    }
+  ]
+}

@@ -638,3 +638,247 @@
     width: 100%;
   }
 }
+
+
+/* --------------------------------------------------- каталог команд руководства */
+
+.layout .catalog-card {
+  grid-column: span 12;
+}
+
+.catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.catalog-toolbar input[type="search"] {
+  width: 320px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 640px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.cat-section {
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+
+.cat-section > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 13.5px;
+  list-style: none;
+}
+
+.cat-section > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cat-section[open] > summary {
+  border-bottom: 1px solid var(--line-2);
+  background: #ffffff;
+}
+
+.cat-num {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--blue-2);
+  background: var(--blue-soft);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+
+.cat-count {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.cat-body {
+  padding: 10px 14px 12px;
+}
+
+.cat-desc {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.cat-param {
+  padding: 9px 0;
+  border-top: 1px solid var(--line-2);
+}
+
+.cat-param:first-of-type {
+  border-top: 0;
+}
+
+.cat-param-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cat-param-name {
+  font-weight: 650;
+  font-size: 13.5px;
+}
+
+.cat-param-id {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--blue-2);
+}
+
+.cat-param-def {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.cat-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.cmd-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #ffffff;
+  font-size: 12.5px;
+}
+
+.cmd-option .cmd-code {
+  font-family: var(--mono);
+  font-weight: 650;
+  color: var(--blue-2);
+}
+
+.cmd-option .cmd-label {
+  color: var(--text);
+}
+
+.cmd-option .cmd-default {
+  color: var(--ok);
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.cmd-option .btn {
+  padding: 3px 9px;
+  font-size: 11.5px;
+  border-radius: 7px;
+  box-shadow: none;
+}
+
+.cmd-custom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cmd-custom input {
+  width: 96px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+/* ------------------------------------------------------------- окно с кодом */
+
+.cmd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(20, 16, 44, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.cmd-overlay-card {
+  width: min(900px, 100%);
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 18px 20px 16px;
+  box-shadow: 0 30px 60px -30px rgba(20, 16, 60, 0.6);
+}
+
+.cmd-overlay-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.cmd-overlay-title b {
+  display: block;
+  font-size: 16px;
+}
+
+.cmd-barcode {
+  display: grid;
+  place-items: center;
+  padding: 6px 0;
+}
+
+.cmd-barcode svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.cmd-caption {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--blue-2);
+}
+
+.cmd-overlay-card .muted {
+  margin: 8px 0 0;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .catalog-toolbar input[type="search"] {
+    width: 100%;
+  }
+
+  .cmd-overlay-card {
+    padding: 14px;
+  }
+}

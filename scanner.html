@@ -246,6 +246,29 @@
     <input type="file" id="templateFile" accept=".xml,text/xml,application/xml" hidden>
   </section>
 
+  <!-- ======================= утилита: все команды ========================== -->
+  <section class="card catalog-card">
+    <div class="card-head">
+      <h2>Утилита настройки · все команды руководства</h2>
+      <span class="tag">MP8600</span>
+    </div>
+
+    <p class="muted small">
+      Полный набор команд из руководства пользователя, сгруппированный по разделам 3-3…3-43.
+      Кнопка <b>«В сканер»</b> выводит настроечный штрих-код на экран — отсканируйте его,
+      чтобы применить параметр (так же, как одиночным штрих-кодом из инструкции).
+    </p>
+
+    <div class="catalog-toolbar">
+      <input id="catalogSearch" type="search" placeholder="поиск команды: название или индекс" autocomplete="off">
+      <button class="btn ghost small" id="btnCatalogExpand" type="button">Развернуть всё</button>
+      <button class="btn ghost small" id="btnCatalogCollapse" type="button">Свернуть всё</button>
+      <span class="muted small" id="catalogStats"></span>
+    </div>
+
+    <div class="catalog" id="catalogList"></div>
+  </section>
+
   <!-- ============================ журнал mscan ============================== -->
   <section class="card mscan-log-card">
     <div class="card-head">
@@ -264,6 +287,24 @@
   <span>ACS-15 · проверка сканера Mindeo MD8600 (HID-JPOS)</span>
   <span class="muted">Данные устройства обрабатываются только локально в браузере.</span>
 </footer>
+
+<div class="cmd-overlay" id="cmdOverlay" hidden>
+  <div class="cmd-overlay-card">
+    <div class="cmd-overlay-head">
+      <div class="cmd-overlay-title">
+        <b id="cmdTitle">Команда</b>
+        <span class="muted small" id="cmdSubtitle"></span>
+      </div>
+      <button class="btn ghost small" id="cmdClose" type="button">Закрыть</button>
+    </div>
+    <div class="cmd-barcode" id="cmdBarcode"></div>
+    <div class="cmd-caption mono" id="cmdCaption"></div>
+    <p class="muted small">
+      Наведите сканер на штрих-код: он применит параметр и подтвердит двумя звуковыми сигналами.
+      Код остаётся на экране, пока окно не закрыто.
+    </p>
+  </div>
+</div>
 
 <div class="toast" id="toast" hidden></div>
 
